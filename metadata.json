@@ -1,0 +1,6 @@
+{
+  "name": "CareerConnect",
+  "description": "Online Job & Internship Portal connecting students, freshers, employers, and administrators with full recruitment workflows, resume management, application tracking, and a complete BCA Django & MySQL project guide.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
