@@ -266,5 +266,4 @@ export type PageRoute =
   | 'online-degrees'
   | 'resume-maker'
   | 'competitions'
-  | 'career-hub'
-  | 'project-guide';
+  | 'career-hub';

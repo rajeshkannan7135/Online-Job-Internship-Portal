@@ -248,12 +248,12 @@ export function HomePage({ onNavigate, onQuickSearch }: HomePageProps) {
         </div>
       </section>
 
-      {/* Band 2: Dark Navy Live Stats & Infinite Scrolling Companies Marquee */}
-      <section className="bg-[#002B66] text-white border-t border-white/10">
+      {/* Band 2: Deep Ocean Live Stats & Infinite Scrolling Companies Marquee */}
+      <section className="bg-gradient-to-r from-[#082652] via-[#0B3A7E] to-[#0B5A68] text-white border-t border-white/10">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-5 flex flex-col md:flex-row items-center gap-5 md:gap-8">
-          <div className="flex items-center gap-5 border-l-2 border-[#008BDC] pl-4 md:pr-4 shrink-0">
+          <div className="flex items-center gap-5 border-l-2 border-[#FACC15] pl-4 md:pr-4 shrink-0">
             <div>
-              <p className="font-display text-2xl font-extrabold leading-none tabular-nums">
+              <p className="font-display text-2xl font-extrabold leading-none tabular-nums text-[#FACC15]">
                 {stats ? `${stats.activeJobs + stats.activeInternships}+` : '—'}
               </p>
               <p className="text-xs text-blue-200 mt-1">openings</p>
@@ -314,60 +314,60 @@ export function HomePage({ onNavigate, onQuickSearch }: HomePageProps) {
 
           <div className="grid md:grid-cols-3 gap-5">
             {/* Banner 1: Resume Folders */}
-            <div className="rounded-2xl p-6 bg-gradient-to-br from-[#E6F4FF] via-[#D8EEFF] to-[#CBE6FF] border border-[#BFDBFE] flex flex-col justify-between min-h-[188px]">
+            <div className="rounded-2xl p-6 bg-gradient-to-br from-[#0284C7] via-[#0070C9] to-[#06B6D4] text-white flex flex-col justify-between min-h-[192px] shadow-md hover:shadow-xl transition-shadow">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#0052A3] mb-1">Student Toolkit</p>
-                <h3 className="font-display text-xl font-extrabold text-[#00337C] leading-snug mb-1.5">
-                  Organize PDF Resumes in Folders
+                <p className="text-xs font-bold text-sky-100 mb-1">Student Toolkit</p>
+                <h3 className="font-display text-xl font-extrabold leading-snug mb-1.5">
+                  Organize PDF Resumes &amp; Builder
                 </h3>
-                <p className="text-xs text-slate-700 leading-relaxed">
-                  Keep tailored resumes for backend, frontend, and internship applications neatly sorted.
+                <p className="text-xs text-sky-50/90 leading-relaxed">
+                  Create ATS-friendly resumes and keep tailored folders for jobs and internships neatly sorted.
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => onNavigate('register-student')}
-                className="mt-5 w-fit px-4 py-2 text-xs font-bold text-white bg-[#008BDC] rounded-md hover:bg-[#0073B8] transition-colors cursor-pointer"
+                onClick={() => onNavigate('resume-maker')}
+                className="mt-5 w-fit px-4 py-2 text-xs font-bold text-[#0B1F3A] bg-[#FACC15] rounded-lg hover:bg-[#EAB308] transition-colors cursor-pointer"
               >
-                Create Account
+                Open Resume Maker
               </button>
             </div>
 
             {/* Banner 2: Fresher Jobs */}
-            <div className="rounded-2xl p-6 bg-gradient-to-br from-[#1E3A8A] via-[#2563EB] to-[#4F46E5] text-white flex flex-col justify-between min-h-[188px]">
+            <div className="rounded-2xl p-6 bg-gradient-to-br from-[#4338CA] via-[#6366F1] to-[#9333EA] text-white flex flex-col justify-between min-h-[192px] shadow-md hover:shadow-xl transition-shadow">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-blue-200 mb-1">Full-Time Jobs</p>
+                <p className="text-xs font-bold text-indigo-100 mb-1">Full-Time Jobs</p>
                 <h3 className="font-display text-xl font-extrabold leading-snug mb-1.5">
                   Fresher &amp; Graduate Hiring
                 </h3>
-                <p className="text-xs text-blue-100 leading-relaxed">
-                  {stats ? `${stats.activeJobs} approved roles` : 'Verified graduate roles'} across Bengaluru, Hyderabad, Pune, Chennai &amp; more.
+                <p className="text-xs text-indigo-50/90 leading-relaxed">
+                  {stats ? `${stats.activeJobs.toLocaleString()} approved roles` : 'Verified graduate roles'} across Bengaluru, Hyderabad, Pune, Chennai &amp; more.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onQuickSearch('jobs', '', '', '')}
-                className="mt-5 w-fit px-4 py-2 text-xs font-bold text-[#0B1F3A] bg-[#FFD600] rounded-md hover:bg-[#F5CB00] transition-colors cursor-pointer"
+                className="mt-5 w-fit px-4 py-2 text-xs font-bold text-[#312E81] bg-white rounded-lg hover:bg-indigo-50 transition-colors cursor-pointer"
               >
                 Explore Jobs
               </button>
             </div>
 
             {/* Banner 3: Internships */}
-            <div className="rounded-2xl p-6 bg-gradient-to-br from-[#1E1B4B] via-[#312E81] to-[#6D28D9] text-white flex flex-col justify-between min-h-[188px]">
+            <div className="rounded-2xl p-6 bg-gradient-to-br from-[#047857] via-[#0D9488] to-[#14B8A6] text-white flex flex-col justify-between min-h-[192px] shadow-md hover:shadow-xl transition-shadow">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-purple-200 mb-1">Internships</p>
+                <p className="text-xs font-bold text-emerald-100 mb-1">Internships</p>
                 <h3 className="font-display text-xl font-extrabold leading-snug mb-1.5">
                   Paid 3–6 Month Internships
                 </h3>
-                <p className="text-xs text-purple-100 leading-relaxed">
-                  {stats ? `${stats.activeInternships} active openings` : 'Hands-on internships'} designed for final-year BCA, B.Sc CS, and MCA students.
+                <p className="text-xs text-emerald-50/90 leading-relaxed">
+                  {stats ? `${stats.activeInternships.toLocaleString()} active openings` : 'Hands-on internships'} designed for final-year BCA, B.Sc CS, and MCA students.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onQuickSearch('internships', '', '', '')}
-                className="mt-5 w-fit px-4 py-2 text-xs font-bold text-white bg-[#9333EA] rounded-md hover:bg-[#7E22CE] transition-colors cursor-pointer"
+                className="mt-5 w-fit px-4 py-2 text-xs font-bold text-[#0B1F3A] bg-[#FACC15] rounded-lg hover:bg-[#EAB308] transition-colors cursor-pointer"
               >
                 Apply Now
               </button>
@@ -525,7 +525,7 @@ export function HomePage({ onNavigate, onQuickSearch }: HomePageProps) {
       </section>
 
       {/* Band 5: Internships */}
-      <section className="bg-[#E5F0FF] py-14 border-t border-white/80">
+      <section className="cc-warm-band py-14 border-t border-amber-100/80">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-2">
             <h2 className="font-display text-2xl font-bold text-[#1E242B]">Internships</h2>
@@ -942,7 +942,7 @@ export function HomePage({ onNavigate, onQuickSearch }: HomePageProps) {
             <button
               type="button"
               onClick={() => onNavigate('register-student')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-[#00337C] bg-white rounded-lg hover:bg-blue-50 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-[#0B1F3A] bg-[#FACC15] rounded-xl hover:bg-[#EAB308] transition-colors cursor-pointer whitespace-nowrap shadow-sm"
             >
               <UserPlus className="w-4 h-4" />
               Register as Student
@@ -950,7 +950,7 @@ export function HomePage({ onNavigate, onQuickSearch }: HomePageProps) {
             <button
               type="button"
               onClick={() => onNavigate('login')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-[#00337C] border border-white/25 rounded-lg hover:bg-[#002B66] transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-white/15 border border-white/30 rounded-xl hover:bg-white/25 transition-colors cursor-pointer whitespace-nowrap"
             >
               <Mail className="w-4 h-4" />
               Sign In with Email

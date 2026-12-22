@@ -1883,6 +1883,110 @@ app.get('/api/auth/me', requireAuth, (req, res) => {
   });
 });
 
+app.post('/api/auth/change-password', requireAuth, (req, res) => {
+  const sess = (req as express.Request & { session: SessionInfo }).session;
+  if (sess.role === 'admin') {
+    res.status(400).json({ error: 'Administrator password is managed through the ADMIN_PASSCODE secret.' });
+    return;
+  }
+  const currentPassword = String(req.body?.currentPassword ?? '');
+  const newPassword = String(req.body?.newPassword ?? '');
+  if (!currentPassword || newPassword.length < 6) {
+    res.status(400).json({ error: 'Please enter your current password and a new password (minimum 6 characters).' });
+    return;
+  }
+  const user = db.users.find((u) => u.id === sess.userId && u.isActive);
+  if (!user) {
+    res.status(404).json({ error: 'Account not found.' });
+    return;
+  }
+  if (!verifyPassword(currentPassword, user.passwordHash)) {
+    res.status(401).json({ error: 'Current password is incorrect.' });
+    return;
+  }
+  user.passwordHash = hashPassword(newPassword);
+
+  const authHeader = String(req.headers.authorization ?? '');
+  const currentToken = authHeader.replace(/^Bearer\s+/i, '').trim();
+  for (const [tok, info] of sessions.entries()) {
+    if (info.userId === user.id && tok !== currentToken) {
+      sessions.delete(tok);
+    }
+  }
+  saveDB();
+  res.json({ message: 'Password updated successfully.' });
+});
+
+app.post('/api/auth/change-email', requireAuth, (req, res) => {
+  const sess = (req as express.Request & { session: SessionInfo }).session;
+  if (sess.role === 'admin') {
+    res.status(400).json({ error: 'Administrator email is managed in server configuration.' });
+    return;
+  }
+  const newEmail = String(req.body?.newEmail ?? '').trim().toLowerCase();
+  const password = String(req.body?.password ?? '');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+    res.status(400).json({ error: 'Please enter a valid email address.' });
+    return;
+  }
+  if (!password) {
+    res.status(400).json({ error: 'Please enter your current password to confirm.' });
+    return;
+  }
+  const user = db.users.find((u) => u.id === sess.userId && u.isActive);
+  if (!user) {
+    res.status(404).json({ error: 'Account not found.' });
+    return;
+  }
+  if (!verifyPassword(password, user.passwordHash)) {
+    res.status(401).json({ error: 'Current password is incorrect.' });
+    return;
+  }
+  if (newEmail === user.email) {
+    res.status(400).json({ error: 'That is already your current email address.' });
+    return;
+  }
+  if (db.users.some((u) => u.id !== user.id && u.email === newEmail)) {
+    res.status(409).json({ error: 'An account with this email address already exists.' });
+    return;
+  }
+  user.email = newEmail;
+  saveDB();
+  res.json({ message: 'Email address updated successfully.', user: sanitizeUser(user) });
+});
+
+app.delete('/api/auth/account', requireAuth, (req, res) => {
+  const sess = (req as express.Request & { session: SessionInfo }).session;
+  if (sess.role === 'admin') {
+    res.status(400).json({ error: 'The administrator account cannot be deleted from here.' });
+    return;
+  }
+  const password = String(req.body?.password ?? '');
+  if (!password) {
+    res.status(400).json({ error: 'Please enter your password to confirm account deletion.' });
+    return;
+  }
+  const idx = db.users.findIndex((u) => u.id === sess.userId);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Account not found.' });
+    return;
+  }
+  const user = db.users[idx];
+  if (!verifyPassword(password, user.passwordHash)) {
+    res.status(401).json({ error: 'Incorrect password. Account was not deleted.' });
+    return;
+  }
+  db.users.splice(idx, 1);
+  db.notifications = db.notifications.filter((n) => n.userId !== user.id);
+  for (const [tok, info] of sessions.entries()) {
+    if (info.userId === user.id) {
+      sessions.delete(tok);
+    }
+  }
+  saveDB();
+  res.json({ message: 'Your account has been permanently deleted.' });
+});
+
 // ---- Contact Us ----
 app.post('/api/contact', (req, res) => {
   const name = String(req.body?.name ?? '').trim();

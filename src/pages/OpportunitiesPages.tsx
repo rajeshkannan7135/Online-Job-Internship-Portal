@@ -421,40 +421,65 @@ export function JobSearchPage({
   const alertKey = `jobs|${q.trim()}|${locationLabel}|${categoryId}|${workMode}|${minSalaryLakhs}`;
 
   return (
-    <div className="w-full min-h-[calc(100vh-4rem)] bg-[#F8FAFC] pb-14">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-5">
-        {/* Breadcrumb */}
-        <nav className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 mb-5" aria-label="Breadcrumb">
-          <button
-            type="button"
-            onClick={() => onNavigate('home')}
-            className="hover:text-[#008BDC] cursor-pointer"
-          >
-            Home
-          </button>
-          <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="hover:text-[#008BDC] cursor-pointer"
-          >
-            Jobs
-          </button>
-          <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-          <span className="text-slate-700 font-medium">
-            {locationLabel ? `Jobs in ${locationLabel}` : 'All Jobs'}
-          </span>
-        </nav>
+    <div className="w-full min-h-[calc(100vh-4rem)] bg-gradient-to-br from-[#EEF6FF] via-[#F7F5FF] to-[#ECFCF7] pb-14">
+      {/* Vibrant Jobs Hero Band */}
+      <section className="relative overflow-hidden bg-gradient-to-r from-[#0B3A7E] via-[#0070C9] to-[#2563EB] text-white">
+        <div
+          className="absolute inset-0 pointer-events-none opacity-30"
+          style={{
+            background:
+              'radial-gradient(circle at 82% 20%, rgba(250,204,21,0.55) 0%, transparent 45%), radial-gradient(circle at 12% 90%, rgba(20,184,166,0.6) 0%, transparent 42%)',
+          }}
+        />
+        <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 py-7">
+          {/* Breadcrumb */}
+          <nav className="flex flex-wrap items-center gap-1.5 text-xs text-sky-100/90 mb-3" aria-label="Breadcrumb">
+            <button
+              type="button"
+              onClick={() => onNavigate('home')}
+              className="hover:text-white cursor-pointer"
+            >
+              Home
+            </button>
+            <ChevronRight className="w-3.5 h-3.5 text-sky-200/70" />
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="hover:text-white cursor-pointer"
+            >
+              Jobs
+            </button>
+            <ChevronRight className="w-3.5 h-3.5 text-sky-200/70" />
+            <span className="text-white font-semibold">
+              {locationLabel ? `Jobs in ${locationLabel}` : 'All Jobs'}
+            </span>
+          </nav>
 
-        {/* Centered title + subtitle */}
-        <div className="text-center max-w-2xl mx-auto mb-7">
-          <h1 className="font-display text-2xl sm:text-[26px] font-extrabold text-[#111827] tabular-nums">
-            {pageTitle}
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1">
-            Start applying to the latest fresher and graduate job vacancies from verified companies below.
-          </p>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#FACC15] mb-1">
+                Verified Full-Time &amp; Fresher Roles
+              </p>
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white tabular-nums">
+                {pageTitle}
+              </h1>
+              <p className="text-xs sm:text-sm text-sky-100 mt-1">
+                Start applying to the latest fresher and graduate job vacancies from verified companies below.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('internships')}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#FACC15] hover:bg-[#EAB308] text-[#0B1F3A] text-xs font-extrabold whitespace-nowrap shrink-0 shadow-sm transition-colors cursor-pointer"
+            >
+              <span>Browse Internships</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
+      </section>
+
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-6">
 
         {/* Mobile filter toggle */}
         <div className="lg:hidden mb-4 flex items-center gap-2">
@@ -720,11 +745,12 @@ export function JobSearchPage({
                 <article
                   key={job.id}
                   onClick={() => onNavigate('job-details', job.id)}
-                  className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 hover:border-[#008BDC]/50 hover:shadow-[0_4px_18px_rgba(0,139,220,0.08)] transition-all cursor-pointer group"
+                  className="relative overflow-hidden bg-white border border-sky-100 rounded-2xl p-5 sm:p-6 hover:border-[#008BDC]/60 hover:shadow-[0_10px_28px_rgba(11,58,126,0.10)] transition-all cursor-pointer group"
                 >
+                  <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0284C7] via-[#2563EB] to-[#0D9488] opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                      <h2 className="font-display text-[17px] font-bold text-[#111827] group-hover:text-[#008BDC] transition-colors leading-snug">
+                      <h2 className="font-display text-[17px] font-bold text-[#0B1F3A] group-hover:text-[#0070C9] transition-colors leading-snug">
                         {job.title}
                       </h2>
                       <div className="flex flex-wrap items-center gap-2 mt-1">
@@ -734,7 +760,7 @@ export function JobSearchPage({
                             <ShieldCheck className="w-3.5 h-3.5 text-[#008BDC]" aria-label="Verified" />
                           )}
                         </span>
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#008BDC]/40 text-[#008BDC] bg-[#F4F9FF] text-[10px] font-semibold">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-sky-200 text-[#0284C7] bg-sky-50 text-[10px] font-semibold">
                           Actively hiring
                         </span>
                         {job.matchScore !== undefined && job.matchScore > 0 && (
@@ -754,14 +780,14 @@ export function JobSearchPage({
                         aria-label={bookmarked ? `Remove ${job.title} from saved jobs` : `Save ${job.title}`}
                         className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
                           bookmarked
-                            ? 'bg-[#EAF3FF] border-[#008BDC] text-[#008BDC]'
+                            ? 'bg-sky-50 border-[#008BDC] text-[#008BDC]'
                             : 'bg-white border-slate-200 text-slate-400 hover:border-[#008BDC] hover:text-[#008BDC]'
                         }`}
                       >
                         <Bookmark className={`w-4 h-4 ${bookmarked ? 'fill-[#008BDC]' : ''}`} />
                       </button>
-                      <div className="w-12 h-12 rounded-xl bg-[#EEF4FB] border border-[#DCE8F8] flex items-center justify-center shrink-0">
-                        <Building2 className="w-5 h-5 text-[#64748B]" />
+                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0284C7] to-[#2563EB] text-white flex items-center justify-center shrink-0 shadow-xs">
+                        <Building2 className="w-5 h-5" />
                       </div>
                     </div>
                   </div>
@@ -940,40 +966,65 @@ export function InternshipSearchPage({
   const alertKey = `internships|${q.trim()}|${locationLabel}|${categoryId}|${workMode}|${minStipend}|${maxDuration}`;
 
   return (
-    <div className="w-full min-h-[calc(100vh-4rem)] bg-[#F8FAFC] pb-14">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-5">
-        {/* Breadcrumb */}
-        <nav className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 mb-5" aria-label="Breadcrumb">
-          <button
-            type="button"
-            onClick={() => onNavigate('home')}
-            className="hover:text-[#008BDC] cursor-pointer"
-          >
-            Home
-          </button>
-          <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="hover:text-[#008BDC] cursor-pointer"
-          >
-            Internships
-          </button>
-          <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-          <span className="text-slate-700 font-medium">
-            {locationLabel ? `Internships in ${locationLabel}` : 'All Internships'}
-          </span>
-        </nav>
+    <div className="w-full min-h-[calc(100vh-4rem)] bg-gradient-to-br from-[#ECFDF5] via-[#F4FAFF] to-[#EEF2FF] pb-14">
+      {/* Vibrant Internships Hero Band */}
+      <section className="relative overflow-hidden bg-gradient-to-r from-[#065F46] via-[#0D9488] to-[#0284C7] text-white">
+        <div
+          className="absolute inset-0 pointer-events-none opacity-30"
+          style={{
+            background:
+              'radial-gradient(circle at 80% 25%, rgba(250,204,21,0.5) 0%, transparent 45%), radial-gradient(circle at 15% 85%, rgba(56,189,248,0.55) 0%, transparent 42%)',
+          }}
+        />
+        <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 py-7">
+          {/* Breadcrumb */}
+          <nav className="flex flex-wrap items-center gap-1.5 text-xs text-emerald-50/90 mb-3" aria-label="Breadcrumb">
+            <button
+              type="button"
+              onClick={() => onNavigate('home')}
+              className="hover:text-white cursor-pointer"
+            >
+              Home
+            </button>
+            <ChevronRight className="w-3.5 h-3.5 text-emerald-100/70" />
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="hover:text-white cursor-pointer"
+            >
+              Internships
+            </button>
+            <ChevronRight className="w-3.5 h-3.5 text-emerald-100/70" />
+            <span className="text-white font-semibold">
+              {locationLabel ? `Internships in ${locationLabel}` : 'All Internships'}
+            </span>
+          </nav>
 
-        {/* Centered title + subtitle */}
-        <div className="text-center max-w-2xl mx-auto mb-7">
-          <h1 className="font-display text-2xl sm:text-[26px] font-extrabold text-[#111827] tabular-nums">
-            {pageTitle}
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1">
-            Latest paid internships tailored for final-year students and freshers.
-          </p>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#FACC15] mb-1">
+                Paid Campus &amp; Remote Opportunities
+              </p>
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white tabular-nums">
+                {pageTitle}
+              </h1>
+              <p className="text-xs sm:text-sm text-emerald-50 mt-1">
+                Latest paid internships tailored for final-year students and freshers.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('jobs')}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#FACC15] hover:bg-[#EAB308] text-[#0B1F3A] text-xs font-extrabold whitespace-nowrap shrink-0 shadow-sm transition-colors cursor-pointer"
+            >
+              <span>Browse Jobs</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
+      </section>
+
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-6">
 
         {/* Mobile filter toggle */}
         <div className="lg:hidden mb-4 flex items-center gap-2">
@@ -1155,41 +1206,41 @@ export function InternshipSearchPage({
 
           {/* Center Feed Column */}
           <div className="min-w-0 space-y-4">
-            {/* Blue-Accent Internships Banner Card (mirrors Screenshot 1) */}
-            <div className="bg-white border border-slate-200 border-l-4 border-l-[#008BDC] rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+            {/* Vibrant Internships Spotlight Card */}
+            <div className="rounded-2xl border border-teal-200 bg-gradient-to-r from-[#E6FBF6] via-[#EFF9FF] to-[#FFF9EB] p-5 sm:p-6 shadow-[0_2px_10px_rgba(13,148,136,0.08)]">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h2 className="font-display text-base sm:text-lg font-extrabold text-[#111827]">
+                  <h2 className="font-display text-base sm:text-lg font-extrabold text-[#0B1F3A]">
                     Get Internship &amp; Job Preparation Ready
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                  <p className="text-xs sm:text-sm text-slate-700 mt-1">
                     Explore guided CareerConnect Certification Courses and the MIT Universal AI roadmap.
                   </p>
                 </div>
-                <span className="px-3 py-1 rounded-full bg-amber-500 text-white text-[10px] font-bold uppercase tracking-wider shrink-0">
+                <span className="px-3 py-1 rounded-md bg-gradient-to-r from-[#F59E0B] to-[#EA580C] text-white text-[10px] font-bold uppercase tracking-wider shrink-0 shadow-xs">
                   Tracks
                 </span>
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600">
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-700">
                 <span className="inline-flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-slate-400" />
+                  <Clock className="w-3.5 h-3.5 text-[#0D9488]" />
                   Self-paced roadmaps
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <FolderOpen className="w-3.5 h-3.5 text-slate-400" />
+                  <FolderOpen className="w-3.5 h-3.5 text-[#0070C9]" />
                   Dedicated PDF Resume Folders
                 </span>
               </div>
 
               <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-600">
                   Choose from Web Dev, Python, Data Science, UI/UX, Marketing &amp; more
                 </p>
                 <button
                   type="button"
                   onClick={() => onNavigate('trainings')}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#008BDC] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                 >
                   <span>Explore tracks</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -1229,25 +1280,26 @@ export function InternshipSearchPage({
                 <article
                   key={item.id}
                   onClick={() => onNavigate('internship-details', item.id)}
-                  className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 hover:border-[#008BDC]/50 hover:shadow-[0_4px_18px_rgba(0,139,220,0.08)] transition-all cursor-pointer group"
+                  className="relative overflow-hidden bg-white border border-emerald-100 rounded-2xl p-5 sm:p-6 hover:border-[#0D9488]/60 hover:shadow-[0_10px_28px_rgba(13,148,136,0.10)] transition-all cursor-pointer group"
                 >
+                  <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#059669] via-[#0D9488] to-[#0284C7] opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                      <h2 className="font-display text-[17px] font-bold text-[#111827] group-hover:text-[#008BDC] transition-colors leading-snug">
+                      <h2 className="font-display text-[17px] font-bold text-[#0B1F3A] group-hover:text-[#0F766E] transition-colors leading-snug">
                         {item.title}
                       </h2>
                       <div className="flex flex-wrap items-center gap-2 mt-1">
                         <span className="text-xs sm:text-[13px] font-medium text-slate-600 inline-flex items-center gap-1">
                           {item.companyName}
                           {item.companyVerified && (
-                            <ShieldCheck className="w-3.5 h-3.5 text-[#008BDC]" aria-label="Verified" />
+                            <ShieldCheck className="w-3.5 h-3.5 text-[#0D9488]" aria-label="Verified" />
                           )}
                         </span>
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#008BDC]/40 text-[#008BDC] bg-[#F4F9FF] text-[10px] font-semibold">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-emerald-200 text-emerald-700 bg-emerald-50 text-[10px] font-semibold">
                           Actively hiring
                         </span>
                         {item.matchScore !== undefined && item.matchScore > 0 && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-semibold tabular-nums">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-[10px] font-semibold tabular-nums">
                             {item.matchScore}% match
                           </span>
                         )}
@@ -1263,14 +1315,14 @@ export function InternshipSearchPage({
                         aria-label={bookmarked ? `Remove ${item.title} from saved internships` : `Save ${item.title}`}
                         className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
                           bookmarked
-                            ? 'bg-[#EAF3FF] border-[#008BDC] text-[#008BDC]'
-                            : 'bg-white border-slate-200 text-slate-400 hover:border-[#008BDC] hover:text-[#008BDC]'
+                            ? 'bg-emerald-50 border-[#0D9488] text-[#0D9488]'
+                            : 'bg-white border-slate-200 text-slate-400 hover:border-[#0D9488] hover:text-[#0D9488]'
                         }`}
                       >
-                        <Bookmark className={`w-4 h-4 ${bookmarked ? 'fill-[#008BDC]' : ''}`} />
+                        <Bookmark className={`w-4 h-4 ${bookmarked ? 'fill-[#0D9488]' : ''}`} />
                       </button>
-                      <div className="w-12 h-12 rounded-xl bg-[#EEF4FB] border border-[#DCE8F8] flex items-center justify-center shrink-0">
-                        <Building2 className="w-5 h-5 text-[#64748B]" />
+                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#059669] to-[#0D9488] text-white flex items-center justify-center shrink-0 shadow-xs">
+                        <Building2 className="w-5 h-5" />
                       </div>
                     </div>
                   </div>

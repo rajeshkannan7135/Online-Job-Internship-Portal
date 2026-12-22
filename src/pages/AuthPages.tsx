@@ -122,24 +122,39 @@ export function LoginPage({ onAuthSuccess, onNavigate }: AuthSuccessProps) {
   };
 
   return (
-    <div className="max-w-lg mx-auto px-4 py-14 sm:py-20">
-      <div className="bg-white border border-slate-200 rounded-xl p-8">
-        <h1 className="font-display text-2xl font-bold text-[#0B1F3A] mb-1">
-          Sign in to CareerConnect
-        </h1>
-        <p className="text-sm text-slate-600 mb-6">
-          Access your student, employer, or administrator dashboard.
-        </p>
+    <div className="w-full min-h-[calc(100vh-4rem)] bg-gradient-to-br from-[#EBF5FF] via-[#F4F1FF] to-[#E6FBF6] py-12 sm:py-16 px-4">
+      <div className="max-w-lg mx-auto bg-white border border-sky-100 rounded-2xl overflow-hidden shadow-[0_14px_40px_rgba(11,58,126,0.12)]">
+        <div className="relative overflow-hidden bg-gradient-to-r from-[#0B3A7E] via-[#0070C9] to-[#00A8B5] px-8 py-6 text-white">
+          <div
+            className="absolute inset-0 pointer-events-none opacity-30"
+            style={{
+              background:
+                'radial-gradient(circle at 85% 20%, rgba(250,204,21,0.55) 0%, transparent 48%)',
+            }}
+          />
+          <p className="relative text-[11px] font-bold uppercase tracking-[0.14em] text-[#FACC15] mb-1">
+            CareerConnect Portal
+          </p>
+          <h1 className="relative font-display text-2xl font-extrabold text-white mb-1">
+            Sign in to CareerConnect
+          </h1>
+          <p className="relative text-xs sm:text-sm text-sky-50/90">
+            Access your student, employer, or administrator dashboard.
+          </p>
+        </div>
 
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg mb-6">
+        <div className="p-8">
+        <div className="flex items-center gap-1 p-1 bg-sky-50 border border-sky-100 rounded-xl mb-6">
           <button
             type="button"
             onClick={() => {
               setTab('account');
               setError(null);
             }}
-            className={`flex-1 px-3 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
-              tab === 'account' ? 'bg-white text-[#0B1F3A] shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            className={`flex-1 px-3 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+              tab === 'account'
+                ? 'bg-gradient-to-r from-[#0070C9] to-[#0D9488] text-white shadow-sm'
+                : 'text-slate-600 hover:text-[#0B3A7E]'
             }`}
           >
             Student / Employer
@@ -150,8 +165,10 @@ export function LoginPage({ onAuthSuccess, onNavigate }: AuthSuccessProps) {
               setTab('admin');
               setError(null);
             }}
-            className={`flex-1 px-3 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
-              tab === 'admin' ? 'bg-white text-[#0B1F3A] shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            className={`flex-1 px-3 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+              tab === 'admin'
+                ? 'bg-gradient-to-r from-[#0B3A7E] to-[#4F46E5] text-white shadow-sm'
+                : 'text-slate-600 hover:text-[#0B3A7E]'
             }`}
           >
             Administrator
@@ -443,6 +460,7 @@ export function LoginPage({ onAuthSuccess, onNavigate }: AuthSuccessProps) {
             </button>
           </form>
         )}
+        </div>
       </div>
     </div>
   );
@@ -453,11 +471,11 @@ export function StudentRegisterPage({ onAuthSuccess, onNavigate }: AuthSuccessPr
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
-  const [degree, setDegree] = useState('BCA');
+  const [degree, setDegree] = useState('');
   const [institution, setInstitution] = useState('');
-  const [year, setYear] = useState('2026');
-  const [location, setLocation] = useState('Bengaluru');
-  const [skills, setSkills] = useState('Python, Django, MySQL, HTML, CSS');
+  const [year, setYear] = useState('');
+  const [location, setLocation] = useState('');
+  const [skills, setSkills] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -491,15 +509,28 @@ export function StudentRegisterPage({ onAuthSuccess, onNavigate }: AuthSuccessPr
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-12 sm:py-16">
-      <div className="bg-white border border-slate-200 rounded-xl p-8">
-        <h1 className="font-display text-2xl font-bold text-[#0B1F3A] mb-1">
-          Student / Job Seeker Registration
-        </h1>
-        <p className="text-sm text-slate-600 mb-6">
-          Create your candidate account to search opportunities, upload your PDF resume, and apply online.
-        </p>
+    <div className="w-full min-h-[calc(100vh-4rem)] bg-gradient-to-br from-[#EBF5FF] via-[#F4F1FF] to-[#E6FBF6] py-10 sm:py-14 px-4">
+      <div className="max-w-2xl mx-auto bg-white border border-sky-100 rounded-2xl overflow-hidden shadow-[0_14px_40px_rgba(11,58,126,0.12)]">
+        <div className="relative overflow-hidden bg-gradient-to-r from-[#0B3A7E] via-[#0070C9] to-[#0D9488] px-8 py-6 text-white">
+          <div
+            className="absolute inset-0 pointer-events-none opacity-30"
+            style={{
+              background:
+                'radial-gradient(circle at 86% 22%, rgba(250,204,21,0.55) 0%, transparent 45%)',
+            }}
+          />
+          <p className="relative text-[11px] font-bold uppercase tracking-[0.14em] text-[#FACC15] mb-1">
+            Free Candidate Account
+          </p>
+          <h1 className="relative font-display text-2xl sm:text-3xl font-extrabold text-white mb-1">
+            Student / Job Seeker Registration
+          </h1>
+          <p className="relative text-xs sm:text-sm text-sky-50/90">
+            Create your candidate account to search opportunities, upload your PDF resume, and apply online.
+          </p>
+        </div>
 
+        <div className="p-8">
         {error && (
           <div className="mb-5 p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
             {error}
@@ -532,33 +563,33 @@ export function StudentRegisterPage({ onAuthSuccess, onNavigate }: AuthSuccessPr
           <div className="grid sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">Degree</label>
-              <input type="text" required value={degree} onChange={(e) => setDegree(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]" placeholder="BCA" />
+              <input type="text" required value={degree} onChange={(e) => setDegree(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]" placeholder="Enter your degree" />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">College / University</label>
-              <input type="text" required value={institution} onChange={(e) => setInstitution(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]" placeholder="Christ University" />
+              <input type="text" required value={institution} onChange={(e) => setInstitution(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]" placeholder="Enter college or university" />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">Passing Year</label>
-              <input type="text" value={year} onChange={(e) => setYear(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]" placeholder="2026" />
+              <input type="text" value={year} onChange={(e) => setYear(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]" placeholder="Enter passing year" />
             </div>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">Preferred Location</label>
-              <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]" placeholder="Bengaluru" />
+              <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]" placeholder="Enter preferred city" />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">Key Skills (comma-separated)</label>
-              <input type="text" value={skills} onChange={(e) => setSkills(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]" placeholder="Python, SQL, JavaScript" />
+              <input type="text" value={skills} onChange={(e) => setSkills(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]" placeholder="Enter your skills" />
             </div>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 text-sm font-semibold text-white bg-[#008BDC] rounded-lg hover:bg-[#0073B8] disabled:opacity-60 transition-colors cursor-pointer"
+            className="w-full py-2.5 text-sm font-bold text-white bg-gradient-to-r from-[#0B3A7E] via-[#0070C9] to-[#0D9488] rounded-lg hover:brightness-105 disabled:opacity-60 shadow-sm transition-all cursor-pointer"
           >
             {loading ? 'Creating account...' : 'Create Student Account'}
           </button>
@@ -570,6 +601,7 @@ export function StudentRegisterPage({ onAuthSuccess, onNavigate }: AuthSuccessPr
             Sign In
           </button>
         </p>
+        </div>
       </div>
     </div>
   );

@@ -182,17 +182,24 @@ export function CareerHubPage({ onNavigate, onQuickSearch }: CareerHubPageProps)
   };
 
   return (
-    <div className="w-full bg-white text-[#1E242B]">
+    <div className="w-full bg-gradient-to-br from-[#F4F9FF] via-[#FAF8FF] to-[#EFFCF8] text-[#1E242B]">
       {/* Header */}
-      <section className="bg-gradient-to-br from-[#EAF6FF] via-[#F4FAFF] to-white border-b border-[#DCEBF7]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <p className="text-xs font-extrabold uppercase tracking-wider text-[#008BDC] mb-2">
+      <section className="relative overflow-hidden bg-gradient-to-r from-[#0B3A7E] via-[#0070C9] to-[#0D9488] text-white">
+        <div
+          className="absolute inset-0 pointer-events-none opacity-30"
+          style={{
+            background:
+              'radial-gradient(circle at 84% 25%, rgba(250,204,21,0.5) 0%, transparent 45%)',
+          }}
+        />
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-[#FACC15] mb-2">
             CareerPrep Hub
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[#0B1F3A]">
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-white">
             Interview Guides, Cover Letters &amp; Free Job Alerts
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 mt-2 max-w-2xl">
+          <p className="text-sm sm:text-base text-sky-50/90 mt-2 max-w-2xl">
             Everything you need to prepare applications, write sharp cover notes, and keep quick
             search alerts ready across CareerConnect.
           </p>
@@ -211,8 +218,8 @@ export function CareerHubPage({ onNavigate, onQuickSearch }: CareerHubPageProps)
                   onClick={() => setTab(item.id)}
                   className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold border transition-colors cursor-pointer ${
                     tab === item.id
-                      ? 'bg-[#008BDC] border-[#008BDC] text-white'
-                      : 'bg-white border-slate-200 text-slate-700 hover:border-[#008BDC]'
+                      ? 'bg-[#FACC15] border-[#FACC15] text-[#0B1F3A] shadow-xs'
+                      : 'bg-white/15 border-white/25 text-white hover:bg-white/25'
                   }`}
                 >
                   <Icon className="w-4 h-4" />

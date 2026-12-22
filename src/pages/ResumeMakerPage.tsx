@@ -189,19 +189,26 @@ export function ResumeMakerPage({ user, onNavigate }: ResumeMakerPageProps) {
     .filter(Boolean);
 
   return (
-    <div className="w-full bg-[#F5F7FA] min-h-screen">
+    <div className="w-full bg-gradient-to-br from-[#F0F7FF] via-[#F7F5FF] to-[#EFFCF8] min-h-screen">
       {/* Top Toolbar (hidden on print) */}
-      <div className="bg-white border-b border-slate-200 print:hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="relative overflow-hidden bg-gradient-to-r from-[#0B3A7E] via-[#0070C9] to-[#0D9488] text-white print:hidden">
+        <div
+          className="absolute inset-0 pointer-events-none opacity-25"
+          style={{
+            background:
+              'radial-gradient(circle at 82% 20%, rgba(250,204,21,0.55) 0%, transparent 45%)',
+          }}
+        />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#008BDC] mb-1">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FACC15] mb-1">
               <FileText className="w-4 h-4" />
               CareerConnect Resume Maker
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B1F3A]">
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
               Build an ATS-Friendly Resume
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+            <p className="text-xs sm:text-sm text-sky-50/90 mt-0.5">
               Edit on the left, preview live on the right, and export directly to PDF using Print.
               Drafts save automatically in your browser.
             </p>
@@ -213,20 +220,20 @@ export function ResumeMakerPage({ user, onNavigate }: ResumeMakerPageProps) {
                 type="button"
                 onClick={handleLoadFromProfile}
                 disabled={syncing}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#EAF3FF] hover:bg-[#DCEBFF] text-[#00559B] text-xs font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-bold transition-colors cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <Sparkles className="w-3.5 h-3.5 text-[#FACC15]" />
                 {syncing ? 'Syncing...' : 'Auto-fill from Profile'}
               </button>
             )}
-            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+            <div className="inline-flex rounded-lg border border-white/25 bg-white/10 p-0.5">
               {(['modern', 'classic'] as const).map((tpl) => (
                 <button
                   key={tpl}
                   type="button"
                   onClick={() => setDraft((p) => ({ ...p, template: tpl }))}
                   className={`px-3 py-1.5 rounded-md text-xs font-semibold capitalize transition-colors cursor-pointer ${
-                    draft.template === tpl ? 'bg-white text-[#0B1F3A] shadow-xs' : 'text-slate-600'
+                    draft.template === tpl ? 'bg-white text-[#0B3A7E] shadow-xs' : 'text-white/90 hover:text-white'
                   }`}
                 >
                   {tpl}
@@ -236,7 +243,7 @@ export function ResumeMakerPage({ user, onNavigate }: ResumeMakerPageProps) {
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/30 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset
@@ -244,7 +251,7 @@ export function ResumeMakerPage({ user, onNavigate }: ResumeMakerPageProps) {
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#008BDC] hover:bg-[#0073B8] text-white text-xs font-bold shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#FACC15] hover:bg-[#EAB308] text-[#0B1F3A] text-xs font-extrabold shadow-xs cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               Download PDF / Print

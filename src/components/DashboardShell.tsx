@@ -32,13 +32,13 @@ export function DashboardShell({
   children,
 }: DashboardShellProps) {
   return (
-    <div className="w-full min-h-[calc(100vh-4rem)] flex flex-col lg:flex-row bg-[#F8FAFC]">
+    <div className="w-full min-h-[calc(100vh-4rem)] flex flex-col lg:flex-row bg-gradient-to-br from-[#F0F7FF] via-[#FAF8FF] to-[#EFFCF8]">
       {/* Left-Side Vertical Sidebar */}
-      <aside className="w-full lg:w-64 lg:shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] flex flex-col">
-        <div className="px-5 py-4 lg:py-6 border-b border-slate-100">
-          <p className="text-xs font-semibold text-[#008BDC] mb-1">{roleLabel}</p>
-          <p className="font-display text-base font-bold text-[#0F172A] truncate">{accountName}</p>
-          {accountSub && <p className="text-xs text-slate-500 truncate mt-0.5">{accountSub}</p>}
+      <aside className="w-full lg:w-64 lg:shrink-0 bg-gradient-to-b from-[#EFF6FF] via-white to-[#F0FDFA] border-b lg:border-b-0 lg:border-r border-sky-100 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] flex flex-col shadow-xs">
+        <div className="px-5 py-4 lg:py-6 bg-gradient-to-r from-[#0B3A7E] via-[#0070C9] to-[#00A8B5] text-white">
+          <p className="text-xs font-semibold text-[#FACC15] mb-1">{roleLabel}</p>
+          <p className="font-display text-base font-extrabold text-white truncate">{accountName}</p>
+          {accountSub && <p className="text-xs text-sky-100/90 truncate mt-0.5">{accountSub}</p>}
         </div>
 
         {/* Navigation Links (horizontal scrollable on mobile, stacked vertical on desktop) */}
@@ -50,10 +50,10 @@ export function DashboardShell({
                 key={item.id}
                 type="button"
                 onClick={() => onSelect(item.id)}
-                className={`flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer text-left lg:w-full ${
+                className={`flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer text-left lg:w-full ${
                   active
-                    ? 'bg-[#008BDC] text-white shadow-sm'
-                    : 'text-slate-600 hover:bg-[#EAF3FF] hover:text-[#004CA6]'
+                    ? 'bg-gradient-to-r from-[#0070C9] to-[#00A8B5] text-white shadow-sm'
+                    : 'text-slate-700 hover:bg-sky-50 hover:text-[#0B3A7E]'
                 }`}
               >
                 <span className="inline-flex items-center gap-2.5 min-w-0">
@@ -62,8 +62,8 @@ export function DashboardShell({
                 </span>
                 {item.badge !== undefined && item.badge > 0 && (
                   <span
-                    className={`text-xs font-semibold tabular-nums ${
-                      active ? 'text-[#DCEBFE]' : 'text-[#008BDC]'
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
+                      active ? 'bg-white/25 text-white' : 'bg-rose-500 text-white'
                     }`}
                   >
                     {item.badge}

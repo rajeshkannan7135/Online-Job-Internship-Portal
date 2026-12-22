@@ -10,6 +10,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import { AccountMenu } from './AccountMenu.tsx';
 import type { PageRoute, PublicUser } from '../types.ts';
 
 interface LayoutProps {
@@ -23,6 +24,7 @@ interface LayoutProps {
     workMode?: string
   ) => void;
   user: PublicUser | null;
+  onUserUpdate?: (nextUser: PublicUser) => void;
   onLogout: () => void;
   children: React.ReactNode;
 }
@@ -71,7 +73,7 @@ const MENU_GROUPS: { key: MenuGroupKey; label: string }[] = [
   { key: 'quick', label: 'Explore More' },
 ];
 
-export function Layout({ currentPage, onNavigate, onQuickSearch, user, onLogout, children }: LayoutProps) {
+export function Layout({ currentPage, onNavigate, onQuickSearch, user, onUserUpdate, onLogout, children }: LayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [headerQuery, setHeaderQuery] = useState('');
   const [openMenu, setOpenMenu] = useState<MegaMenuKey>(null);
@@ -282,27 +284,29 @@ export function Layout({ currentPage, onNavigate, onQuickSearch, user, onLogout,
     openMenu === 'explore' ||
     currentPage === 'about' ||
     currentPage === 'contact' ||
-    currentPage === 'universal-ai' ||
-    currentPage === 'project-guide';
+    currentPage === 'universal-ai';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F8FC] text-[#0F172A]">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#F4F9FF] via-[#FAF8FF] to-[#F2FCF9] text-[#0F172A]">
       {/* Fixed top navigation bar with interactive mega-menus */}
       <header
-        className="fixed top-0 inset-x-0 z-50 h-16 bg-white border-b border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+        className="fixed top-0 inset-x-0 z-50 h-16 bg-white/95 backdrop-blur-md border-b border-sky-100 shadow-[0_2px_10px_rgba(11,58,126,0.06)]"
         onMouseLeave={() => setOpenMenu(null)}
       >
+        <div className="h-[3px] w-full bg-gradient-to-r from-[#0B3A7E] via-[#00A8B5] to-[#F59E0B] absolute top-0 inset-x-0" aria-hidden="true" />
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-4">
           {/* Left: Brand + Mega-Menu Triggers */}
           <div className="flex items-center gap-4 lg:gap-6 h-full min-w-0">
             <button
               type="button"
               onClick={() => handleNav('home')}
-              className="inline-flex items-center gap-1.5 font-display text-lg font-extrabold tracking-tight text-[#008BDC] whitespace-nowrap shrink-0 cursor-pointer mr-2"
+              className="inline-flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-[#0070C9] whitespace-nowrap shrink-0 cursor-pointer mr-2"
             >
-              <Compass className="w-5 h-5 text-[#008BDC] shrink-0" />
+              <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#0B3A7E] via-[#008BDC] to-[#00A8B5] text-white flex items-center justify-center shadow-xs shrink-0">
+                <Compass className="w-4 h-4" />
+              </span>
               <span>
-                Career<span className="text-[#00337C]">Connect</span>
+                Career<span className="text-[#0B3A7E]">Connect</span>
               </span>
             </button>
 
@@ -620,22 +624,13 @@ export function Layout({ currentPage, onNavigate, onQuickSearch, user, onLogout,
             </form>
 
             {user ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => handleNav(dashboardRoute)}
-                  className="px-4 py-1.5 text-[13px] font-semibold text-white bg-[#008BDC] rounded-md hover:bg-[#0073B8] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Dashboard
-                </button>
-                <button
-                  type="button"
-                  onClick={onLogout}
-                  className="hidden sm:inline-flex px-3.5 py-1.5 text-[13px] font-semibold text-[#008BDC] border border-[#008BDC] rounded-md hover:bg-[#EAF3FF] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Logout
-                </button>
-              </>
+              <AccountMenu
+                user={user}
+                currentPage={currentPage}
+                onNavigate={handleNav}
+                onUserUpdate={(nextUser) => onUserUpdate?.(nextUser)}
+                onLogout={onLogout}
+              />
             ) : (
               <>
                 <button
@@ -809,7 +804,7 @@ export function Layout({ currentPage, onNavigate, onQuickSearch, user, onLogout,
 
       {/* Structured directory footer */}
       <footer className={flushFooterPages.includes(currentPage) ? 'mt-0' : 'mt-16'}>
-        <div className="bg-[#EEF0F3] text-slate-700 border-t border-slate-200/80">
+        <div className="bg-gradient-to-br from-[#EAF3FF] via-[#F2F0FF] to-[#E9FAF5] text-slate-700 border-t border-sky-200/70">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-12 space-y-6">
             <div>
               <p className="text-sm font-bold text-[#1E242B] mb-2">Internships by Places</p>
@@ -977,7 +972,7 @@ export function Layout({ currentPage, onNavigate, onQuickSearch, user, onLogout,
                 </ul>
               </div>
               <div>
-                <p className="font-bold text-[#1E242B] mb-2.5">Academic Guide</p>
+                <p className="font-bold text-[#1E242B] mb-2.5">Learning Hub</p>
                 <ul className="space-y-1.5 text-slate-600">
                   <li>
                     <button type="button" onClick={() => onNavigate('universal-ai')} className="hover:text-[#008BDC] cursor-pointer">
@@ -985,8 +980,8 @@ export function Layout({ currentPage, onNavigate, onQuickSearch, user, onLogout,
                     </button>
                   </li>
                   <li>
-                    <button type="button" onClick={() => onNavigate('project-guide')} className="hover:text-[#008BDC] cursor-pointer">
-                      Django, SQL &amp; ER Guide
+                    <button type="button" onClick={() => onNavigate('trainings')} className="hover:text-[#008BDC] cursor-pointer">
+                      Career Tracks
                     </button>
                   </li>
                 </ul>
@@ -995,10 +990,10 @@ export function Layout({ currentPage, onNavigate, onQuickSearch, user, onLogout,
           </div>
         </div>
 
-        <div className="bg-[#1E242B] text-slate-300">
+        <div className="bg-gradient-to-r from-[#0B2347] via-[#0F3360] to-[#0E4A5C] text-sky-100">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
             <p>© {new Date().getFullYear()} CareerConnect Portal. All rights reserved.</p>
-            <p className="text-slate-400">Online Job &amp; Internship Recruitment Platform</p>
+            <p className="text-sky-200/80">Online Job &amp; Internship Recruitment Platform</p>
           </div>
         </div>
       </footer>

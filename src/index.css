@@ -56,17 +56,26 @@
 }
 
 .cc-hero-bg {
-  background: radial-gradient(circle at 82% 38%, rgba(25, 118, 210, 0.45) 0%, rgba(0, 59, 142, 0) 48%),
-    linear-gradient(125deg, #00337C 0%, #004CA6 54%, #0066CC 100%);
+  background: radial-gradient(circle at 86% 24%, rgba(250, 204, 21, 0.24) 0%, rgba(250, 204, 21, 0) 36%),
+    radial-gradient(circle at 18% 82%, rgba(20, 184, 166, 0.32) 0%, rgba(20, 184, 166, 0) 42%),
+    linear-gradient(125deg, #0B3A7E 0%, #0070C9 52%, #00A8B5 100%);
 }
 
 .cc-sky-band {
-  background: linear-gradient(180deg, #EDF5FF 0%, #DCEBFE 100%);
+  background: linear-gradient(135deg, #EBF5FF 0%, #F2F0FF 52%, #E6FBF6 100%);
+}
+
+.cc-warm-band {
+  background: linear-gradient(135deg, #FFF8EC 0%, #FFFFFF 48%, #EEF7FF 100%);
+}
+
+.cc-indigo-band {
+  background: linear-gradient(135deg, #EAF4FF 0%, #EEF2FF 55%, #FFF1F2 100%);
 }
 
 .cc-cta-bg {
-  background: radial-gradient(circle at 88% 50%, rgba(56, 189, 248, 0.25) 0%, rgba(0, 91, 181, 0) 45%),
-    linear-gradient(105deg, #0052A3 0%, #0068C9 58%, #007AE0 100%);
+  background: radial-gradient(circle at 88% 35%, rgba(250, 204, 21, 0.22) 0%, rgba(250, 204, 21, 0) 42%),
+    linear-gradient(110deg, #0B3A7E 0%, #0070C9 52%, #0D9488 100%);
 }
 
 @keyframes cc-marquee {

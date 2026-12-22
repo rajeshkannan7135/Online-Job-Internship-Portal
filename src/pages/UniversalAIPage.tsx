@@ -27,7 +27,6 @@ import {
 } from 'lucide-react';
 import { apiRequest } from '../lib/api.ts';
 import { ImageWithFallback } from '../components/ImageWithFallback.tsx';
-import { ProjectGuidePage } from './ProjectGuidePage.tsx';
 import type { PageRoute } from '../types.ts';
 
 interface UniversalAIPageProps {
@@ -328,10 +327,6 @@ const FAQ_ITEMS = [
     a: 'Most students cover 1 to 2 modules per week by spending roughly 3–4 hours on reading, notes, and small portfolio exercises alongside regular college classes.',
   },
   {
-    q: 'Can I still access the BCA Django & MySQL Project Guide?',
-    a: 'Yes. Use the "BCA Django & MySQL Guide" tab in the sticky bar below the hero to open all 24 beginner setup steps, SQL scripts, Django models, and DFD diagrams anytime.',
-  },
-  {
     q: 'How do I connect these modules to open jobs and internships?',
     a: 'Click any career path card or domain link on this page to jump directly to matching verified full-time jobs and internships on CareerConnect, then attach tailored PDF resumes from your Resume Folders.',
   },
@@ -372,7 +367,6 @@ const FOOTER_LINK_ROWS: { title: string; links: { label: string; type: 'jobs' | 
 ];
 
 export function UniversalAIPage({ onNavigate, onQuickSearch }: UniversalAIPageProps) {
-  const [viewMode, setViewMode] = useState<'ai' | 'bca-guide'>('ai');
   const [activeModuleId, setActiveModuleId] = useState<number>(1);
   const [showAllDomains, setShowAllDomains] = useState(false);
   const [leadPage, setLeadPage] = useState(0);
@@ -399,7 +393,6 @@ export function UniversalAIPage({ onNavigate, onQuickSearch }: UniversalAIPagePr
   const visiblePaths = CAREER_PATHS.slice(pathPage * 4, pathPage * 4 + 4);
 
   const scrollToId = (id: string) => {
-    setViewMode('ai');
     window.setTimeout(() => {
       const el = document.getElementById(id);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -440,74 +433,51 @@ export function UniversalAIPage({ onNavigate, onQuickSearch }: UniversalAIPagePr
 
   return (
     <div className="bg-white min-h-screen">
-      {/* Top Mode Switcher + Section Anchor Bar */}
+      {/* Top Section Anchor Bar */}
       <div className="sticky top-16 z-30 bg-white border-b border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4 overflow-x-auto cc-no-scrollbar">
           <div className="flex items-center gap-4 sm:gap-6 h-full shrink-0">
             <button
               type="button"
-              onClick={() => setViewMode('ai')}
-              className={`h-full px-1 border-b-2 text-[13px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                viewMode === 'ai'
-                  ? 'border-[#008BDC] text-[#008BDC]'
-                  : 'border-transparent text-slate-700 hover:text-[#008BDC]'
-              }`}
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="h-full px-1 border-b-2 border-[#008BDC] text-[#008BDC] text-[13px] font-semibold whitespace-nowrap cursor-pointer transition-colors"
             >
               MIT Universal AI
             </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('bca-guide')}
-              className={`h-full px-1 border-b-2 text-[13px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
-                viewMode === 'bca-guide'
-                  ? 'border-[#008BDC] text-[#008BDC] font-semibold'
-                  : 'border-transparent text-slate-600 hover:text-[#008BDC]'
-              }`}
-            >
-              BCA Django &amp; MySQL Guide
-            </button>
 
-            {viewMode === 'ai' && (
-              <div className="hidden lg:flex items-center gap-5 pl-4 border-l border-slate-200 text-xs font-medium text-slate-600">
-                <button type="button" onClick={() => scrollToId('ai-certificates')} className="hover:text-[#008BDC] cursor-pointer whitespace-nowrap">
-                  Certificates
-                </button>
-                <button type="button" onClick={() => scrollToId('ai-tracks')} className="hover:text-[#008BDC] cursor-pointer whitespace-nowrap">
-                  Tracks
-                </button>
-                <button type="button" onClick={() => scrollToId('ai-syllabus')} className="hover:text-[#008BDC] cursor-pointer whitespace-nowrap">
-                  Syllabus
-                </button>
-                <button type="button" onClick={() => scrollToId('ai-skills')} className="hover:text-[#008BDC] cursor-pointer whitespace-nowrap">
-                  Skills
-                </button>
-                <button type="button" onClick={() => scrollToId('ai-about')} className="hover:text-[#008BDC] cursor-pointer whitespace-nowrap">
-                  About
-                </button>
-                <button type="button" onClick={() => scrollToId('ai-faqs')} className="hover:text-[#008BDC] cursor-pointer whitespace-nowrap">
-                  FAQs
-                </button>
-              </div>
-            )}
+            <div className="hidden lg:flex items-center gap-5 pl-4 border-l border-slate-200 text-xs font-medium text-slate-600">
+              <button type="button" onClick={() => scrollToId('ai-certificates')} className="hover:text-[#008BDC] cursor-pointer whitespace-nowrap">
+                Certificates
+              </button>
+              <button type="button" onClick={() => scrollToId('ai-tracks')} className="hover:text-[#008BDC] cursor-pointer whitespace-nowrap">
+                Tracks
+              </button>
+              <button type="button" onClick={() => scrollToId('ai-syllabus')} className="hover:text-[#008BDC] cursor-pointer whitespace-nowrap">
+                Syllabus
+              </button>
+              <button type="button" onClick={() => scrollToId('ai-skills')} className="hover:text-[#008BDC] cursor-pointer whitespace-nowrap">
+                Skills
+              </button>
+              <button type="button" onClick={() => scrollToId('ai-about')} className="hover:text-[#008BDC] cursor-pointer whitespace-nowrap">
+                About
+              </button>
+              <button type="button" onClick={() => scrollToId('ai-faqs')} className="hover:text-[#008BDC] cursor-pointer whitespace-nowrap">
+                FAQs
+              </button>
+            </div>
           </div>
 
-          {viewMode === 'ai' && (
-            <button
-              type="button"
-              onClick={() => scrollToId('ai-enroll-form')}
-              className="px-4 py-1.5 text-xs font-bold text-white bg-[#008BDC] rounded-md hover:bg-[#0073B8] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Request Syllabus
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => scrollToId('ai-enroll-form')}
+            className="px-4 py-1.5 text-xs font-bold text-white bg-[#008BDC] rounded-md hover:bg-[#0073B8] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Request Syllabus
+          </button>
         </div>
       </div>
 
-      {viewMode === 'bca-guide' ? (
-        <ProjectGuidePage />
-      ) : (
-        <>
-          {/* Band 1: Deep Navy Hero + Right Inquiry Card */}
+      {/* Band 1: Deep Navy Hero + Right Inquiry Card */}
           <section className="bg-gradient-to-br from-[#0F1E5A] via-[#172B7A] to-[#1D3B98] text-white py-12 lg:py-16">
             <div className="max-w-[1200px] mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-7 space-y-5">
@@ -1146,9 +1116,6 @@ export function UniversalAIPage({ onNavigate, onQuickSearch }: UniversalAIPagePr
                   <p className="text-sm text-slate-600 leading-relaxed">
                     Designed to help students and freshers navigate AI literacy alongside traditional software and analytics coursework, this hub organizes 16 core topics and 10 industry applications into one accessible roadmap.
                   </p>
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    Switch anytime to the <strong>BCA Django &amp; MySQL Guide</strong> tab above for all 24 full-stack setup steps, SQL database scripts, Django models, and DFD/ER diagrams.
-                  </p>
                 </div>
                 <div className="md:col-span-6 h-64 md:h-auto">
                   <ImageWithFallback
@@ -1287,8 +1254,6 @@ export function UniversalAIPage({ onNavigate, onQuickSearch }: UniversalAIPagePr
               </button>
             </div>
           </section>
-        </>
-      )}
     </div>
   );
 }

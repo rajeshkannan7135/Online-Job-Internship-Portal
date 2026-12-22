@@ -176,18 +176,25 @@ export function CompetitionsPage({ onNavigate }: CompetitionsPageProps) {
   }, [category, query]);
 
   return (
-    <div className="w-full bg-white text-[#1E242B]">
+    <div className="w-full bg-gradient-to-br from-[#F4F9FF] via-[#FAF8FF] to-[#FFFBEB] text-[#1E242B]">
       {/* Hero */}
-      <section className="bg-gradient-to-br from-[#EAF6FF] via-[#F5FAFF] to-white border-b border-[#DCEBF7]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center space-y-4">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-[#CBE4F8] text-xs font-bold text-[#00559B]">
-            <Trophy className="w-3.5 h-3.5 text-amber-500" />
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#312E81] via-[#4F46E5] to-[#0070C9] text-white">
+        <div
+          className="absolute inset-0 pointer-events-none opacity-35"
+          style={{
+            background:
+              'radial-gradient(circle at 80% 20%, rgba(250,204,21,0.55) 0%, transparent 45%), radial-gradient(circle at 14% 86%, rgba(236,72,153,0.45) 0%, transparent 42%)',
+          }}
+        />
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center space-y-4">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-bold text-[#FACC15]">
+            <Trophy className="w-3.5 h-3.5 text-[#FACC15]" />
             Competitions &amp; Hackathons
           </span>
-          <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-[#0B1F3A] tracking-tight">
-            Build Projects. Stand Out to <span className="text-[#008BDC]">Recruiters.</span>
+          <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+            Build Projects. Stand Out to <span className="text-[#FACC15]">Recruiters.</span>
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">
+          <p className="text-sm sm:text-base text-indigo-50/95 max-w-2xl mx-auto">
             Practice real-world skills through structured student hackathons, SQL case sprints,
             coding contests, and UI/UX design jams.
           </p>
@@ -199,7 +206,7 @@ export function CompetitionsPage({ onNavigate }: CompetitionsPageProps) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search hackathons, coding, case studies..."
-              className="w-full pl-10 pr-4 py-2.5 text-sm rounded-full border border-slate-200 bg-white shadow-xs focus:outline-none focus:border-[#008BDC]"
+              className="w-full pl-10 pr-4 py-2.5 text-sm text-slate-900 rounded-full border border-white/30 bg-white shadow-md focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
             />
           </div>
 
@@ -210,10 +217,10 @@ export function CompetitionsPage({ onNavigate }: CompetitionsPageProps) {
                   key={cat}
                   type="button"
                   onClick={() => setCategory(cat)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
                     category === cat
-                      ? 'bg-[#008BDC] border-[#008BDC] text-white'
-                      : 'bg-white border-slate-200 text-slate-600 hover:border-[#008BDC]'
+                      ? 'bg-[#FACC15] border-[#FACC15] text-[#0B1F3A] shadow-xs'
+                      : 'bg-white/15 border-white/25 text-white hover:bg-white/25'
                   }`}
                 >
                   {cat}

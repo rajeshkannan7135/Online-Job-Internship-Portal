@@ -33,7 +33,6 @@ import { UniversalAIPage } from './pages/UniversalAIPage.tsx';
 import { ResumeMakerPage } from './pages/ResumeMakerPage.tsx';
 import { CompetitionsPage } from './pages/CompetitionsPage.tsx';
 import { CareerHubPage } from './pages/CareerHubPage.tsx';
-import { ProjectGuidePage } from './pages/ProjectGuidePage.tsx';
 import { apiRequest, setAuthToken } from './lib/api.ts';
 import type { PageRoute, PublicUser } from './types.ts';
 
@@ -211,8 +210,6 @@ export default function App() {
         return <CompetitionsPage onNavigate={navigate} />;
       case 'career-hub':
         return <CareerHubPage onNavigate={navigate} onQuickSearch={handleQuickSearch} />;
-      case 'project-guide':
-        return <ProjectGuidePage />;
       default:
         return <HomePage onNavigate={navigate} onQuickSearch={handleQuickSearch} />;
     }
@@ -224,6 +221,7 @@ export default function App() {
       onNavigate={navigate}
       onQuickSearch={handleQuickSearch}
       user={user}
+      onUserUpdate={setUser}
       onLogout={handleLogout}
     >
       {renderPage()}
