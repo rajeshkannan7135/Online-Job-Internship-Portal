@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { ShieldCheck } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, KeyRound, ShieldCheck } from 'lucide-react';
 import { apiRequest } from '../lib/api.ts';
+import { PasswordInput } from '../components/PasswordInput.tsx';
+import { EmployerLandingPage } from '../components/EmployerLandingPage.tsx';
 import type { PageRoute, PublicUser } from '../types.ts';
 
 interface AuthSuccessProps {
@@ -17,6 +19,13 @@ export function LoginPage({ onAuthSuccess, onNavigate }: AuthSuccessProps) {
   const [adminPassword, setAdminPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [forgotMode, setForgotMode] = useState<'none' | 'request' | 'reset'>('none');
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetCode, setResetCode] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
+  const [adminForgotOpen, setAdminForgotOpen] = useState(false);
 
   useEffect(() => {
     apiRequest<{ envConfigured: boolean; needsSetup: boolean; claimed: boolean }>('/api/auth/admin/status')
@@ -66,6 +75,52 @@ export function LoginPage({ onAuthSuccess, onNavigate }: AuthSuccessProps) {
     }
   };
 
+  const handleForgotRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setResetNotice(null);
+    setLoading(true);
+    try {
+      const res = await apiRequest<{ message: string }>('/api/auth/forgot-password', {
+        method: 'POST',
+        body: { email: resetEmail.trim() },
+      });
+      setResetNotice(res.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not submit reset request.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setResetNotice(null);
+    if (newPassword !== confirmPassword) {
+      setError('New password and confirmation do not match.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await apiRequest<{ message: string }>('/api/auth/reset-password', {
+        method: 'POST',
+        body: { email: resetEmail.trim(), resetCode: resetCode.trim(), newPassword },
+      });
+      setResetNotice(res.message);
+      setEmail(resetEmail.trim());
+      setPassword('');
+      setResetCode('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setForgotMode('none');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Password reset failed.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="max-w-lg mx-auto px-4 py-14 sm:py-20">
       <div className="bg-white border border-slate-200 rounded-xl p-8">
@@ -103,6 +158,13 @@ export function LoginPage({ onAuthSuccess, onNavigate }: AuthSuccessProps) {
           </button>
         </div>
 
+        {resetNotice && (
+          <div className="mb-5 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-2">
+            <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
+            <span>{resetNotice}</span>
+          </div>
+        )}
+
         {error && (
           <div className="mb-5 p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
             {error}
@@ -110,60 +172,217 @@ export function LoginPage({ onAuthSuccess, onNavigate }: AuthSuccessProps) {
         )}
 
         {tab === 'account' ? (
-          <>
-            <form onSubmit={handleAccountLogin} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Email Address</label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]"
-                  placeholder="name@example.com"
-                />
+          forgotMode !== 'none' ? (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2 text-[#0B1F3A]">
+                  <KeyRound className="w-4 h-4 text-[#008BDC]" />
+                  <h2 className="font-display text-base font-bold">Reset Your Password</h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForgotMode('none');
+                    setError(null);
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#008BDC] hover:underline cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  Back to Sign In
+                </button>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]"
-                  placeholder="Enter your password"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-2.5 text-sm font-semibold text-white bg-[#1D4ED8] rounded-lg hover:bg-[#1E40AF] disabled:opacity-60 transition-colors cursor-pointer"
-              >
-                {loading ? 'Signing in...' : 'Sign In'}
-              </button>
-            </form>
 
-            <div className="mt-6 pt-5 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
-              <button
-                type="button"
-                onClick={() => onNavigate('register-student')}
-                className="text-[#1D4ED8] font-semibold hover:underline cursor-pointer"
-              >
-                Create Student Account
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('register-employer')}
-                className="text-[#0B1F3A] font-semibold hover:underline cursor-pointer"
-              >
-                Create Employer Account
-              </button>
+              <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForgotMode('request');
+                    setError(null);
+                  }}
+                  className={`flex-1 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                    forgotMode === 'request'
+                      ? 'bg-white text-[#0B1F3A] shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  1. Request Reset
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForgotMode('reset');
+                    setError(null);
+                  }}
+                  className={`flex-1 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                    forgotMode === 'reset'
+                      ? 'bg-white text-[#0B1F3A] shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  2. Enter Reset Code
+                </button>
+              </div>
+
+              {forgotMode === 'request' ? (
+                <form onSubmit={handleForgotRequest} className="space-y-4">
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Enter your registered Student or Employer email address. Your password recovery
+                    request will be recorded securely for administrator verification.
+                  </p>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                      Registered Email Address
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={resetEmail}
+                      onChange={(e) => setResetEmail(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]"
+                      placeholder="name@example.com"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full py-2.5 text-sm font-semibold text-white bg-[#008BDC] rounded-lg hover:bg-[#0073B8] disabled:opacity-60 transition-colors cursor-pointer"
+                  >
+                    {loading ? 'Submitting request...' : 'Request Password Reset'}
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={handleResetPassword} className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                      Registered Email Address
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={resetEmail}
+                      onChange={(e) => setResetEmail(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]"
+                      placeholder="name@example.com"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                      One-Time Reset Code
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={resetCode}
+                      onChange={(e) => setResetCode(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg uppercase tracking-wider focus:outline-none focus:border-[#008BDC]"
+                      placeholder="Enter reset code"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                      New Password
+                    </label>
+                    <PasswordInput
+                      required
+                      minLength={6}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]"
+                      placeholder="Minimum 6 characters"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                      Confirm New Password
+                    </label>
+                    <PasswordInput
+                      required
+                      minLength={6}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]"
+                      placeholder="Re-enter new password"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full py-2.5 text-sm font-semibold text-white bg-[#0B1F3A] rounded-lg hover:bg-[#132C4E] disabled:opacity-60 transition-colors cursor-pointer"
+                  >
+                    {loading ? 'Updating password...' : 'Update Password'}
+                  </button>
+                </form>
+              )}
             </div>
-          </>
+          ) : (
+            <>
+              <form onSubmit={handleAccountLogin} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Email Address</label>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]"
+                    placeholder="name@example.com"
+                  />
+                </div>
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-sm font-medium text-slate-700">Password</label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResetEmail(email);
+                        setError(null);
+                        setResetNotice(null);
+                        setForgotMode('request');
+                      }}
+                      className="text-xs font-semibold text-[#008BDC] hover:underline cursor-pointer"
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
+                  <PasswordInput
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]"
+                    placeholder="Enter your password"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full py-2.5 text-sm font-semibold text-white bg-[#008BDC] rounded-lg hover:bg-[#0073B8] disabled:opacity-60 transition-colors cursor-pointer"
+                >
+                  {loading ? 'Signing in...' : 'Sign In'}
+                </button>
+              </form>
+
+              <div className="mt-6 pt-5 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('register-student')}
+                  className="text-[#008BDC] font-semibold hover:underline cursor-pointer"
+                >
+                  Create Student Account
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('register-employer')}
+                  className="text-[#0B1F3A] font-semibold hover:underline cursor-pointer"
+                >
+                  Create Employer Account
+                </button>
+              </div>
+            </>
+          )
         ) : (
           <form onSubmit={handleAdminSubmit} className="space-y-4">
             {adminStatus?.needsSetup && (
-              <div className="p-3.5 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E3A8A] text-xs leading-relaxed flex items-start gap-2">
+              <div className="p-3.5 rounded-lg bg-[#EAF3FF] border border-[#BFDBFE] text-[#1E3A8A] text-xs leading-relaxed flex items-start gap-2">
                 <ShieldCheck className="w-4 h-4 mt-0.5 shrink-0" />
                 <span>
                   First-run setup: choose an administrator password (8+ characters) to claim the admin console. This form locks permanently once configured.
@@ -178,24 +397,39 @@ export function LoginPage({ onAuthSuccess, onNavigate }: AuthSuccessProps) {
                   required
                   value={adminEmail}
                   onChange={(e) => setAdminEmail(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]"
                 />
               </div>
             )}
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                {adminStatus?.needsSetup ? 'Create Admin Password' : 'Administrator Password / Passcode'}
-              </label>
-              <input
-                type="password"
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-sm font-medium text-slate-700">
+                  {adminStatus?.needsSetup ? 'Create Admin Password' : 'Administrator Password / Passcode'}
+                </label>
+                {!adminStatus?.needsSetup && (
+                  <button
+                    type="button"
+                    onClick={() => setAdminForgotOpen((prev) => !prev)}
+                    className="text-xs font-semibold text-[#008BDC] hover:underline cursor-pointer"
+                  >
+                    Forgot password?
+                  </button>
+                )}
+              </div>
+              <PasswordInput
                 required
                 minLength={adminStatus?.needsSetup ? 8 : 1}
                 value={adminPassword}
                 onChange={(e) => setAdminPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]"
+                className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]"
                 placeholder={adminStatus?.needsSetup ? 'At least 8 characters' : 'Enter admin password'}
               />
             </div>
+            {adminForgotOpen && (
+              <div className="p-3 rounded-lg bg-[#F4FAFF] border border-[#CBE4F8] text-xs text-slate-700 leading-relaxed">
+                Administrator recovery is managed by updating the <span className="font-semibold">ADMIN_PASSCODE</span> environment secret in Settings &rarr; Secrets and restarting the app server.
+              </div>
+            )}
             <button
               type="submit"
               disabled={loading}
@@ -276,55 +510,55 @@ export function StudentRegisterPage({ onAuthSuccess, onNavigate }: AuthSuccessPr
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">Full Name</label>
-              <input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]" placeholder="Arjun Nair" />
+              <input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]" placeholder="Enter your Name" />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">Email Address</label>
-              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]" placeholder="arjun@college.edu" />
+              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]" placeholder="name@example.com" />
             </div>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">Phone Number</label>
-              <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]" placeholder="+91 98765 43210" />
+              <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]" placeholder="xxxxxxxxxx" />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
-              <input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]" placeholder="Minimum 6 characters" />
+              <PasswordInput required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]" placeholder="Minimum 6 characters" />
             </div>
           </div>
 
           <div className="grid sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">Degree</label>
-              <input type="text" required value={degree} onChange={(e) => setDegree(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]" placeholder="BCA" />
+              <input type="text" required value={degree} onChange={(e) => setDegree(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]" placeholder="BCA" />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">College / University</label>
-              <input type="text" required value={institution} onChange={(e) => setInstitution(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]" placeholder="Christ University" />
+              <input type="text" required value={institution} onChange={(e) => setInstitution(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]" placeholder="Christ University" />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">Passing Year</label>
-              <input type="text" value={year} onChange={(e) => setYear(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]" placeholder="2026" />
+              <input type="text" value={year} onChange={(e) => setYear(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]" placeholder="2026" />
             </div>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">Preferred Location</label>
-              <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]" placeholder="Bengaluru" />
+              <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]" placeholder="Bengaluru" />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">Key Skills (comma-separated)</label>
-              <input type="text" value={skills} onChange={(e) => setSkills(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]" placeholder="Python, SQL, JavaScript" />
+              <input type="text" value={skills} onChange={(e) => setSkills(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]" placeholder="Python, SQL, JavaScript" />
             </div>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 text-sm font-semibold text-white bg-[#1D4ED8] rounded-lg hover:bg-[#1E40AF] disabled:opacity-60 transition-colors cursor-pointer"
+            className="w-full py-2.5 text-sm font-semibold text-white bg-[#008BDC] rounded-lg hover:bg-[#0073B8] disabled:opacity-60 transition-colors cursor-pointer"
           >
             {loading ? 'Creating account...' : 'Create Student Account'}
           </button>
@@ -332,7 +566,7 @@ export function StudentRegisterPage({ onAuthSuccess, onNavigate }: AuthSuccessPr
 
         <p className="text-sm text-slate-600 mt-5 text-center">
           Already registered?{' '}
-          <button type="button" onClick={() => onNavigate('login')} className="text-[#1D4ED8] font-semibold hover:underline cursor-pointer">
+          <button type="button" onClick={() => onNavigate('login')} className="text-[#008BDC] font-semibold hover:underline cursor-pointer">
             Sign In
           </button>
         </p>
@@ -342,128 +576,5 @@ export function StudentRegisterPage({ onAuthSuccess, onNavigate }: AuthSuccessPr
 }
 
 export function EmployerRegisterPage({ onAuthSuccess, onNavigate }: AuthSuccessProps) {
-  const [fullName, setFullName] = useState('');
-  const [designation, setDesignation] = useState('HR Recruiter');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [password, setPassword] = useState('');
-  const [companyName, setCompanyName] = useState('');
-  const [industry, setIndustry] = useState('Software & IT Services');
-  const [location, setLocation] = useState('Bengaluru');
-  const [website, setWebsite] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setLoading(true);
-    try {
-      const res = await apiRequest<{ token: string; user: PublicUser }>('/api/auth/register', {
-        method: 'POST',
-        body: {
-          role: 'employer',
-          fullName,
-          designation,
-          email,
-          phone,
-          password,
-          companyName,
-          industry,
-          location,
-          website,
-        },
-      });
-      onAuthSuccess(res.token, res.user);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Registration failed.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="max-w-2xl mx-auto px-4 py-12 sm:py-16">
-      <div className="bg-white border border-slate-200 rounded-xl p-8">
-        <h1 className="font-display text-2xl font-bold text-[#0B1F3A] mb-1">
-          Employer / Recruiter Registration
-        </h1>
-        <p className="text-sm text-slate-600 mb-6">
-          Register your company to publish job vacancies, offer internships, and shortlist candidates.
-        </p>
-
-        {error && (
-          <div className="mb-5 p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Recruiter Name</label>
-              <input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]" placeholder="Priya Menon" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Designation</label>
-              <input type="text" value={designation} onChange={(e) => setDesignation(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]" placeholder="Talent Acquisition Lead" />
-            </div>
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Work Email</label>
-              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]" placeholder="hr@company.com" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Phone Number</label>
-              <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]" placeholder="+91 98450 00000" />
-            </div>
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Company Name</label>
-              <input type="text" required value={companyName} onChange={(e) => setCompanyName(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]" placeholder="Horizon Software Labs" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Industry</label>
-              <input type="text" value={industry} onChange={(e) => setIndustry(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]" placeholder="Software & IT Services" />
-            </div>
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Headquarters City</label>
-              <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]" placeholder="Bengaluru" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Company Website (optional)</label>
-              <input type="url" value={website} onChange={(e) => setWebsite(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]" placeholder="https://company.com" />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
-            <input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]" placeholder="Minimum 6 characters" />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-2.5 text-sm font-semibold text-white bg-[#0B1F3A] rounded-lg hover:bg-[#132C4E] disabled:opacity-60 transition-colors cursor-pointer"
-          >
-            {loading ? 'Registering company...' : 'Register Company Account'}
-          </button>
-        </form>
-
-        <p className="text-sm text-slate-600 mt-5 text-center">
-          Already have an account?{' '}
-          <button type="button" onClick={() => onNavigate('login')} className="text-[#1D4ED8] font-semibold hover:underline cursor-pointer">
-            Sign In
-          </button>
-        </p>
-      </div>
-    </div>
-  );
+  return <EmployerLandingPage onAuthSuccess={onAuthSuccess} onNavigate={onNavigate} />;
 }

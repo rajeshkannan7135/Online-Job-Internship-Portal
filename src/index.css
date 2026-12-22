@@ -5,15 +5,15 @@
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-navy-950: #061325;
-  --color-navy-900: #0B1F3A;
-  --color-navy-800: #132C4E;
-  --color-navy-700: #1E3A5F;
-  --color-brand-700: #1E40AF;
-  --color-brand-600: #1D4ED8;
-  --color-brand-500: #2563EB;
-  --color-brand-100: #DBEAFE;
-  --color-brand-50: #EFF6FF;
+  --color-navy-950: #002352;
+  --color-navy-900: #002B66;
+  --color-navy-800: #003A8C;
+  --color-navy-700: #0B4DA2;
+  --color-brand-700: #0073B8;
+  --color-brand-600: #008BDC;
+  --color-brand-500: #0EA5E9;
+  --color-brand-100: #DCEBFE;
+  --color-brand-50: #EAF3FF;
 }
 
 @layer base {
@@ -38,7 +38,7 @@
   }
 
   button, a, select, input, textarea {
-    outline-color: #1D4ED8;
+    outline-color: #008BDC;
   }
 }
 
@@ -46,7 +46,55 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Smooth subtle transition helpers respecting reduced motion */
+.cc-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.cc-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.cc-hero-bg {
+  background: radial-gradient(circle at 82% 38%, rgba(25, 118, 210, 0.45) 0%, rgba(0, 59, 142, 0) 48%),
+    linear-gradient(125deg, #00337C 0%, #004CA6 54%, #0066CC 100%);
+}
+
+.cc-sky-band {
+  background: linear-gradient(180deg, #EDF5FF 0%, #DCEBFE 100%);
+}
+
+.cc-cta-bg {
+  background: radial-gradient(circle at 88% 50%, rgba(56, 189, 248, 0.25) 0%, rgba(0, 91, 181, 0) 45%),
+    linear-gradient(105deg, #0052A3 0%, #0068C9 58%, #007AE0 100%);
+}
+
+@keyframes cc-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.cc-marquee-mask {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+}
+
+.cc-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: cc-marquee 26s linear infinite;
+}
+
+.cc-marquee-mask:hover .cc-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -54,5 +102,10 @@
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+  .cc-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
   }
 }

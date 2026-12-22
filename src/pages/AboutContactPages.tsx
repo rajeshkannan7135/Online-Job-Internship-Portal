@@ -22,7 +22,7 @@ export function AboutPage({ onNavigate }: { onNavigate: (page: PageRoute) => voi
             <button
               type="button"
               onClick={() => onNavigate('jobs')}
-              className="px-4 py-2.5 text-sm font-semibold text-white bg-[#1D4ED8] rounded-lg hover:bg-[#1E40AF] transition-colors cursor-pointer"
+              className="px-4 py-2.5 text-sm font-semibold text-white bg-[#008BDC] rounded-lg hover:bg-[#0073B8] transition-colors cursor-pointer"
             >
               Explore Jobs
             </button>
@@ -70,7 +70,7 @@ export function AboutPage({ onNavigate }: { onNavigate: (page: PageRoute) => voi
 
       <div className="bg-white border border-slate-200 rounded-xl p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <ShieldCheck className="w-5 h-5 text-[#1D4ED8] mt-0.5 shrink-0" />
+          <ShieldCheck className="w-5 h-5 text-[#008BDC] mt-0.5 shrink-0" />
           <div>
             <p className="font-display text-lg font-semibold text-[#0B1F3A]">
               Prepared as a complete BCA final-year project blueprint
@@ -156,7 +156,7 @@ export function ContactPage() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]"
                   placeholder="Your full name"
                 />
               </div>
@@ -167,7 +167,7 @@ export function ContactPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]"
                   placeholder="you@college.edu"
                 />
               </div>
@@ -178,7 +178,7 @@ export function ContactPage() {
                 type="text"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]"
+                className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]"
                 placeholder="Company verification, placement drive, technical help..."
               />
             </div>
@@ -190,14 +190,14 @@ export function ContactPage() {
                 minLength={10}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1D4ED8]"
+                className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008BDC]"
                 placeholder="Describe how our team can help you..."
               />
             </div>
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2.5 text-sm font-semibold text-white bg-[#1D4ED8] rounded-lg hover:bg-[#1E40AF] disabled:opacity-60 transition-colors cursor-pointer"
+              className="px-5 py-2.5 text-sm font-semibold text-white bg-[#008BDC] rounded-lg hover:bg-[#0073B8] disabled:opacity-60 transition-colors cursor-pointer"
             >
               {submitting ? 'Sending...' : 'Send Message'}
             </button>
@@ -208,21 +208,21 @@ export function ContactPage() {
           <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
             <h2 className="font-display text-lg font-bold text-[#0B1F3A]">Placement Help Desk</h2>
             <div className="flex items-start gap-3 text-sm text-slate-600">
-              <Mail className="w-4 h-4 text-[#1D4ED8] mt-1 shrink-0" />
+              <Mail className="w-4 h-4 text-[#008BDC] mt-1 shrink-0" />
               <div>
                 <p className="font-semibold text-slate-900">Email</p>
                 <p>support@careerconnect.example</p>
               </div>
             </div>
             <div className="flex items-start gap-3 text-sm text-slate-600">
-              <Phone className="w-4 h-4 text-[#1D4ED8] mt-1 shrink-0" />
+              <Phone className="w-4 h-4 text-[#008BDC] mt-1 shrink-0" />
               <div>
                 <p className="font-semibold text-slate-900">Support Hours</p>
                 <p>Mon – Sat, 9:30 AM – 6:00 PM IST</p>
               </div>
             </div>
             <div className="flex items-start gap-3 text-sm text-slate-600">
-              <MapPin className="w-4 h-4 text-[#1D4ED8] mt-1 shrink-0" />
+              <MapPin className="w-4 h-4 text-[#008BDC] mt-1 shrink-0" />
               <div>
                 <p className="font-semibold text-slate-900">Office</p>
                 <p>Department of Computer Applications, Innovation Block, Bengaluru</p>

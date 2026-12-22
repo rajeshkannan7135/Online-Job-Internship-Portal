@@ -146,7 +146,7 @@ export function EmployerDashboardPage({
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-5">
               <p className="text-xs font-medium text-slate-500">Total Applicants</p>
-              <p className="font-display text-3xl font-bold text-[#1D4ED8] mt-1 tabular-nums">{data.stats.totalApplicants}</p>
+              <p className="font-display text-3xl font-bold text-[#008BDC] mt-1 tabular-nums">{data.stats.totalApplicants}</p>
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-5">
               <p className="text-xs font-medium text-slate-500">Shortlisted / Selected</p>
@@ -166,7 +166,7 @@ export function EmployerDashboardPage({
             <button
               type="button"
               onClick={() => onNavigate('manage-postings')}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-[#1D4ED8] rounded-lg hover:bg-[#1E40AF] whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-[#008BDC] rounded-lg hover:bg-[#0073B8] whitespace-nowrap cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               Post Vacancy
@@ -555,7 +555,7 @@ export function ManagePostingsPage({
                         <td className="py-3 px-4"><ApprovalStatusText status={j.approvalStatus} /></td>
                         <td className="py-3 px-4 tabular-nums">{j.applicantCount ?? 0}</td>
                         <td className="py-3 px-4 text-right space-x-3 whitespace-nowrap">
-                          <button type="button" onClick={() => handleToggleOpen('job', j.id, j.isOpen)} className="text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer">
+                          <button type="button" onClick={() => handleToggleOpen('job', j.id, j.isOpen)} className="text-xs font-semibold text-[#008BDC] hover:underline cursor-pointer">
                             {j.isOpen ? 'Close' : 'Reopen'}
                           </button>
                           <button type="button" onClick={() => handleDelete('job', j.id)} className="text-xs font-semibold text-red-600 hover:underline inline-flex items-center gap-1 cursor-pointer">
@@ -597,7 +597,7 @@ export function ManagePostingsPage({
                         <td className="py-3 px-4"><ApprovalStatusText status={i.approvalStatus} /></td>
                         <td className="py-3 px-4 tabular-nums">{i.applicantCount ?? 0}</td>
                         <td className="py-3 px-4 text-right space-x-3 whitespace-nowrap">
-                          <button type="button" onClick={() => handleToggleOpen('internship', i.id, i.isOpen)} className="text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer">
+                          <button type="button" onClick={() => handleToggleOpen('internship', i.id, i.isOpen)} className="text-xs font-semibold text-[#008BDC] hover:underline cursor-pointer">
                             {i.isOpen ? 'Close' : 'Reopen'}
                           </button>
                           <button type="button" onClick={() => handleDelete('internship', i.id)} className="text-xs font-semibold text-red-600 hover:underline inline-flex items-center gap-1 cursor-pointer">
@@ -664,7 +664,7 @@ export function ManagePostingsPage({
                     <button type="button" onClick={() => updateApplicantStatus(a.id, 'Under Review')} className="px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 rounded-lg hover:bg-amber-100 cursor-pointer">
                       Review
                     </button>
-                    <button type="button" onClick={() => updateApplicantStatus(a.id, 'Shortlisted')} className="px-3 py-1.5 text-xs font-semibold text-[#1D4ED8] bg-[#EFF6FF] rounded-lg hover:bg-[#DBEAFE] cursor-pointer">
+                    <button type="button" onClick={() => updateApplicantStatus(a.id, 'Shortlisted')} className="px-3 py-1.5 text-xs font-semibold text-[#008BDC] bg-[#EAF3FF] rounded-lg hover:bg-[#DCEBFE] cursor-pointer">
                       Shortlist
                     </button>
                     <button type="button" onClick={() => updateApplicantStatus(a.id, 'Interview')} className="px-3 py-1.5 text-xs font-semibold text-indigo-800 bg-indigo-50 rounded-lg hover:bg-indigo-100 cursor-pointer">
@@ -743,7 +743,7 @@ export function ManagePostingsPage({
             <label className="block text-sm font-medium text-slate-700 mb-1">Responsibilities (one per line)</label>
             <textarea rows={3} value={jobForm.responsibilities} onChange={(e) => setJobForm({ ...jobForm, responsibilities: e.target.value })} className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg" />
           </div>
-          <button type="submit" className="px-5 py-2.5 text-sm font-semibold text-white bg-[#1D4ED8] rounded-lg hover:bg-[#1E40AF] cursor-pointer">
+          <button type="submit" className="px-5 py-2.5 text-sm font-semibold text-white bg-[#008BDC] rounded-lg hover:bg-[#0073B8] cursor-pointer">
             Publish Job
           </button>
         </form>
@@ -808,7 +808,7 @@ export function ManagePostingsPage({
             <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
             <textarea rows={4} required minLength={20} value={intForm.description} onChange={(e) => setIntForm({ ...intForm, description: e.target.value })} className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg" />
           </div>
-          <button type="submit" className="px-5 py-2.5 text-sm font-semibold text-white bg-[#1D4ED8] rounded-lg hover:bg-[#1E40AF] cursor-pointer">
+          <button type="submit" className="px-5 py-2.5 text-sm font-semibold text-white bg-[#008BDC] rounded-lg hover:bg-[#0073B8] cursor-pointer">
             Publish Internship
           </button>
         </form>

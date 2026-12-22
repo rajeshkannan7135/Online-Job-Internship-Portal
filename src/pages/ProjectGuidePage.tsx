@@ -493,7 +493,7 @@ export function ProjectGuidePage() {
         <div className="space-y-4">
           {ROADMAP_STEPS.map((s) => (
             <div key={s.num} className="bg-white border border-slate-200 rounded-xl p-6">
-              <p className="text-xs font-semibold text-[#1D4ED8] mb-1">{s.num}</p>
+              <p className="text-xs font-semibold text-[#008BDC] mb-1">{s.num}</p>
               <h2 className="font-display text-lg font-bold text-[#0B1F3A] mb-2">{s.title}</h2>
               <p className="text-sm text-slate-600 leading-relaxed">{s.detail}</p>
               {s.command && (
@@ -533,7 +533,7 @@ export function ProjectGuidePage() {
               <button
                 type="button"
                 onClick={downloadSql}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#1D4ED8] rounded-lg hover:bg-[#1E40AF] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#008BDC] rounded-lg hover:bg-[#0073B8] cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" /> Download .sql
               </button>
@@ -604,19 +604,19 @@ export function ProjectGuidePage() {
               <svg viewBox="0 0 820 260" className="w-full max-w-[820px] h-auto mx-auto">
                 <defs>
                   <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-                    <polygon points="0 0, 10 3.5, 0 7" fill="#1D4ED8" />
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#008BDC" />
                   </marker>
                 </defs>
                 {/* Entities */}
-                <rect x="20" y="95" width="145" height="70" rx="8" fill="#EFF6FF" stroke="#1D4ED8" strokeWidth="1.5" />
+                <rect x="20" y="95" width="145" height="70" rx="8" fill="#EAF3FF" stroke="#008BDC" strokeWidth="1.5" />
                 <text x="92" y="126" textAnchor="middle" fontSize="13" fontWeight="700" fill="#0B1F3A">Student /</text>
                 <text x="92" y="144" textAnchor="middle" fontSize="13" fontWeight="700" fill="#0B1F3A">Job Seeker</text>
 
-                <rect x="655" y="95" width="145" height="70" rx="8" fill="#EFF6FF" stroke="#1D4ED8" strokeWidth="1.5" />
+                <rect x="655" y="95" width="145" height="70" rx="8" fill="#EAF3FF" stroke="#008BDC" strokeWidth="1.5" />
                 <text x="727" y="126" textAnchor="middle" fontSize="13" fontWeight="700" fill="#0B1F3A">Employer /</text>
                 <text x="727" y="144" textAnchor="middle" fontSize="13" fontWeight="700" fill="#0B1F3A">Recruiter</text>
 
-                <rect x="335" y="195" width="150" height="52" rx="8" fill="#EFF6FF" stroke="#0B1F3A" strokeWidth="1.5" />
+                <rect x="335" y="195" width="150" height="52" rx="8" fill="#EAF3FF" stroke="#0B1F3A" strokeWidth="1.5" />
                 <text x="410" y="226" textAnchor="middle" fontSize="13" fontWeight="700" fill="#0B1F3A">Administrator</text>
 
                 {/* Central Process */}
@@ -626,17 +626,17 @@ export function ProjectGuidePage() {
                 <text x="410" y="136" textAnchor="middle" fontSize="11" fill="#BFDBFE">Portal System</text>
 
                 {/* Arrows */}
-                <line x1="165" y1="115" x2="340" y2="115" stroke="#1D4ED8" strokeWidth="1.5" markerEnd="url(#arrow)" />
+                <line x1="165" y1="115" x2="340" y2="115" stroke="#008BDC" strokeWidth="1.5" markerEnd="url(#arrow)" />
                 <text x="252" y="107" textAnchor="middle" fontSize="10" fill="#334155">Profile, Resume, Apply</text>
-                <line x1="340" y1="140" x2="165" y2="140" stroke="#1D4ED8" strokeWidth="1.5" markerEnd="url(#arrow)" />
+                <line x1="340" y1="140" x2="165" y2="140" stroke="#008BDC" strokeWidth="1.5" markerEnd="url(#arrow)" />
                 <text x="252" y="156" textAnchor="middle" fontSize="10" fill="#334155">Listings, Status Alerts</text>
 
-                <line x1="655" y1="115" x2="480" y2="115" stroke="#1D4ED8" strokeWidth="1.5" markerEnd="url(#arrow)" />
+                <line x1="655" y1="115" x2="480" y2="115" stroke="#008BDC" strokeWidth="1.5" markerEnd="url(#arrow)" />
                 <text x="568" y="107" textAnchor="middle" fontSize="10" fill="#334155">Jobs, Shortlist Actions</text>
-                <line x1="480" y1="140" x2="655" y2="140" stroke="#1D4ED8" strokeWidth="1.5" markerEnd="url(#arrow)" />
+                <line x1="480" y1="140" x2="655" y2="140" stroke="#008BDC" strokeWidth="1.5" markerEnd="url(#arrow)" />
                 <text x="568" y="156" textAnchor="middle" fontSize="10" fill="#334155">Applicants, Resumes</text>
 
-                <line x1="410" y1="195" x2="410" y2="178" stroke="#1D4ED8" strokeWidth="1.5" markerEnd="url(#arrow)" />
+                <line x1="410" y1="195" x2="410" y2="178" stroke="#008BDC" strokeWidth="1.5" markerEnd="url(#arrow)" />
                 <text x="492" y="191" fontSize="10" fill="#334155">Verify, Approve, Reports</text>
               </svg>
             </div>

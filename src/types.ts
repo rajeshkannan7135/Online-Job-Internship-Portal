@@ -135,12 +135,20 @@ export interface InternshipPosting {
   matchedSkills?: string[];
 }
 
+export interface ResumeFolder {
+  id: string;
+  studentUserId: string;
+  name: string;
+  createdAt: string;
+}
+
 export interface ResumeRecord {
   id: string;
   studentUserId: string;
   originalName: string;
   storedFileName: string;
   sizeBytes: number;
+  folderId: string | null;
   uploadedAt: string;
 }
 
@@ -204,6 +212,7 @@ export interface PortalPublicStats {
   categoriesCount: number;
   studentsCount: number;
   applicationsCount: number;
+  categoryCounts?: Record<string, { jobs: number; internships: number }>;
 }
 
 export interface AdminOverview {
@@ -252,4 +261,10 @@ export type PageRoute =
   | 'application-tracking'
   | 'manage-postings'
   | 'notifications'
+  | 'trainings'
+  | 'universal-ai'
+  | 'online-degrees'
+  | 'resume-maker'
+  | 'competitions'
+  | 'career-hub'
   | 'project-guide';

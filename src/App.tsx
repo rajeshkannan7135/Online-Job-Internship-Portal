@@ -27,6 +27,12 @@ import {
   ManagePostingsPage,
 } from './pages/EmployerPortalPages.tsx';
 import { AdminDashboardPage } from './pages/AdminDashboardPage.tsx';
+import { CareerTracksPage } from './pages/CareerTracksPage.tsx';
+import { OnlineDegreesPage } from './pages/OnlineDegreesPage.tsx';
+import { UniversalAIPage } from './pages/UniversalAIPage.tsx';
+import { ResumeMakerPage } from './pages/ResumeMakerPage.tsx';
+import { CompetitionsPage } from './pages/CompetitionsPage.tsx';
+import { CareerHubPage } from './pages/CareerHubPage.tsx';
 import { ProjectGuidePage } from './pages/ProjectGuidePage.tsx';
 import { apiRequest, setAuthToken } from './lib/api.ts';
 import type { PageRoute, PublicUser } from './types.ts';
@@ -35,7 +41,19 @@ export default function App() {
   const [page, setPage] = useState<PageRoute>('home');
   const [selectedId, setSelectedId] = useState<string>('');
   const [user, setUser] = useState<PublicUser | null>(null);
-  const [searchSeed, setSearchSeed] = useState<{ q: string; location: string }>({ q: '', location: '' });
+  const [searchSeed, setSearchSeed] = useState<{
+    q: string;
+    location: string;
+    categoryId: string;
+    workMode: string;
+    nonce: number;
+  }>({
+    q: '',
+    location: '',
+    categoryId: '',
+    workMode: '',
+    nonce: 0,
+  });
 
   const navigate = (nextPage: PageRoute, id?: string) => {
     setPage(nextPage);
@@ -45,8 +63,14 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleQuickSearch = (type: 'jobs' | 'internships', q: string, location: string) => {
-    setSearchSeed({ q, location });
+  const handleQuickSearch = (
+    type: 'jobs' | 'internships',
+    q: string,
+    location: string,
+    categoryId = '',
+    workMode = ''
+  ) => {
+    setSearchSeed((prev) => ({ q, location, categoryId, workMode, nonce: prev.nonce + 1 }));
     navigate(type);
   };
 
@@ -88,6 +112,9 @@ export default function App() {
           <JobSearchPage
             initialQuery={searchSeed.q}
             initialLocation={searchSeed.location}
+            initialCategoryId={searchSeed.categoryId}
+            initialWorkMode={searchSeed.workMode}
+            searchNonce={searchSeed.nonce}
             onNavigate={navigate}
           />
         );
@@ -96,6 +123,9 @@ export default function App() {
           <InternshipSearchPage
             initialQuery={searchSeed.q}
             initialLocation={searchSeed.location}
+            initialCategoryId={searchSeed.categoryId}
+            initialWorkMode={searchSeed.workMode}
+            searchNonce={searchSeed.nonce}
             onNavigate={navigate}
           />
         );
@@ -108,20 +138,21 @@ export default function App() {
           <OpportunityDetailsPage type="internship" id={selectedId} user={user} onNavigate={navigate} />
         );
       case 'apply-job':
-        if (!user || user.role !== 'student') {
-          return <LoginPage onAuthSuccess={handleAuthSuccess} onNavigate={navigate} />;
-        }
-        return <ApplyOpportunityPage type="job" id={selectedId} onNavigate={navigate} />;
+        return <ApplyOpportunityPage type="job" id={selectedId} user={user} onNavigate={navigate} />;
       case 'apply-internship':
-        if (!user || user.role !== 'student') {
-          return <LoginPage onAuthSuccess={handleAuthSuccess} onNavigate={navigate} />;
-        }
-        return <ApplyOpportunityPage type="internship" id={selectedId} onNavigate={navigate} />;
+        return <ApplyOpportunityPage type="internship" id={selectedId} user={user} onNavigate={navigate} />;
       case 'student-dashboard':
         if (!user || user.role !== 'student') {
           return <LoginPage onAuthSuccess={handleAuthSuccess} onNavigate={navigate} />;
         }
-        return <StudentDashboardPage user={user} onNavigate={navigate} onLogout={handleLogout} />;
+        return (
+          <StudentDashboardPage
+            user={user}
+            onNavigate={navigate}
+            onQuickSearch={handleQuickSearch}
+            onLogout={handleLogout}
+          />
+        );
       case 'student-profile':
         if (!user || user.role !== 'student') {
           return <LoginPage onAuthSuccess={handleAuthSuccess} onNavigate={navigate} />;
@@ -162,6 +193,24 @@ export default function App() {
           return <LoginPage onAuthSuccess={handleAuthSuccess} onNavigate={navigate} />;
         }
         return <NotificationsPage user={user} onNavigate={navigate} onLogout={handleLogout} />;
+      case 'trainings':
+        return <CareerTracksPage onNavigate={navigate} onQuickSearch={handleQuickSearch} />;
+      case 'online-degrees':
+        return (
+          <OnlineDegreesPage
+            initialDegree={selectedId}
+            onNavigate={navigate}
+            onQuickSearch={handleQuickSearch}
+          />
+        );
+      case 'universal-ai':
+        return <UniversalAIPage onNavigate={navigate} onQuickSearch={handleQuickSearch} />;
+      case 'resume-maker':
+        return <ResumeMakerPage user={user} onNavigate={navigate} />;
+      case 'competitions':
+        return <CompetitionsPage onNavigate={navigate} />;
+      case 'career-hub':
+        return <CareerHubPage onNavigate={navigate} onQuickSearch={handleQuickSearch} />;
       case 'project-guide':
         return <ProjectGuidePage />;
       default:
@@ -170,7 +219,13 @@ export default function App() {
   };
 
   return (
-    <Layout currentPage={page} onNavigate={navigate} user={user} onLogout={handleLogout}>
+    <Layout
+      currentPage={page}
+      onNavigate={navigate}
+      onQuickSearch={handleQuickSearch}
+      user={user}
+      onLogout={handleLogout}
+    >
       {renderPage()}
     </Layout>
   );

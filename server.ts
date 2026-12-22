@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
 import { createServer as createViteServer } from 'vite';
+import { generateBulkInternships, generateBulkJobs } from './bulkListings.ts';
 
 dotenv.config();
 
@@ -133,12 +134,20 @@ interface InternshipPosting {
   createdAt: string;
 }
 
+interface ResumeFolder {
+  id: string;
+  studentUserId: string;
+  name: string;
+  createdAt: string;
+}
+
 interface ResumeRecord {
   id: string;
   studentUserId: string;
   originalName: string;
   storedFileName: string;
   sizeBytes: number;
+  folderId: string | null;
   uploadedAt: string;
 }
 
@@ -182,6 +191,16 @@ interface ContactMessage {
   createdAt: string;
 }
 
+interface PasswordResetToken {
+  id: string;
+  userId: string;
+  email: string;
+  tokenHash: string;
+  expiresAt: number;
+  used: boolean;
+  createdAt: string;
+}
+
 interface CareerConnectDB {
   users: StoredUser[];
   studentProfiles: StudentProfile[];
@@ -193,8 +212,10 @@ interface CareerConnectDB {
   jobApplications: StoredApplication[];
   internshipApplications: StoredApplication[];
   resumes: ResumeRecord[];
+  resumeFolders: ResumeFolder[];
   notifications: NotificationItem[];
   contactMessages: ContactMessage[];
+  passwordResetTokens?: PasswordResetToken[];
   adminConfig: {
     claimed: boolean;
     passwordHash: string | null;
@@ -1184,19 +1205,27 @@ function createInitialDB(): CareerConnectDB {
     },
   ];
 
+  const expandedJobs: JobPosting[] = [...jobPostings, ...generateBulkJobs(19, 1500)];
+  const expandedInternships: InternshipPosting[] = [
+    ...internshipPostings,
+    ...generateBulkInternships(15, 1500),
+  ];
+
   return {
     users: [],
     studentProfiles: [],
     employerProfiles: [],
     companies,
     categories,
-    jobPostings,
-    internshipPostings,
+    jobPostings: expandedJobs,
+    internshipPostings: expandedInternships,
     jobApplications: [],
     internshipApplications: [],
     resumes: [],
+    resumeFolders: [],
     notifications: [],
     contactMessages: [],
+    passwordResetTokens: [],
     adminConfig: {
       claimed: false,
       passwordHash: null,
@@ -1215,27 +1244,49 @@ if (fs.existsSync(DB_PATH)) {
     // Idempotently merge any newly added seed catalog entries without touching user records
     const seed = createInitialDB();
     let changed = false;
+    if (!Array.isArray(db.resumeFolders)) {
+      db.resumeFolders = [];
+      changed = true;
+    }
+    if (!Array.isArray(db.passwordResetTokens)) {
+      db.passwordResetTokens = [];
+      changed = true;
+    }
+    for (const r of db.resumes) {
+      if (r.folderId === undefined) {
+        r.folderId = null;
+        changed = true;
+      }
+    }
+    const existingCatIds = new Set(db.categories.map((x) => x.id));
     for (const c of seed.categories) {
-      if (!db.categories.some((x) => x.id === c.id)) {
+      if (!existingCatIds.has(c.id)) {
         db.categories.push(c);
+        existingCatIds.add(c.id);
         changed = true;
       }
     }
+    const existingCompanyIds = new Set(db.companies.map((x) => x.id));
     for (const co of seed.companies) {
-      if (!db.companies.some((x) => x.id === co.id)) {
+      if (!existingCompanyIds.has(co.id)) {
         db.companies.push(co);
+        existingCompanyIds.add(co.id);
         changed = true;
       }
     }
+    const existingJobIds = new Set(db.jobPostings.map((x) => x.id));
     for (const j of seed.jobPostings) {
-      if (!db.jobPostings.some((x) => x.id === j.id)) {
+      if (!existingJobIds.has(j.id)) {
         db.jobPostings.push(j);
+        existingJobIds.add(j.id);
         changed = true;
       }
     }
+    const existingIntIds = new Set(db.internshipPostings.map((x) => x.id));
     for (const i of seed.internshipPostings) {
-      if (!db.internshipPostings.some((x) => x.id === i.id)) {
+      if (!existingIntIds.has(i.id)) {
         db.internshipPostings.push(i);
+        existingIntIds.add(i.id);
         changed = true;
       }
     }
@@ -1250,7 +1301,7 @@ if (fs.existsSync(DB_PATH)) {
 
 function saveDB(): void {
   fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), 'utf-8');
+  fs.writeFileSync(DB_PATH, JSON.stringify(db), 'utf-8');
 }
 
 function addNotification(userId: string, title: string, message: string, linkView: string, linkId?: string) {
@@ -1402,8 +1453,26 @@ function requireRole(...roles: UserRole[]) {
 
 // ---- Public Stats & Catalog ----
 app.get('/api/public/stats', (_req, res) => {
-  const activeJobs = db.jobPostings.filter((j) => j.approvalStatus === 'approved' && j.isOpen).length;
-  const activeInternships = db.internshipPostings.filter((i) => i.approvalStatus === 'approved' && i.isOpen).length;
+  const categoryCounts: Record<string, { jobs: number; internships: number }> = {};
+  for (const cat of db.categories) {
+    categoryCounts[cat.id] = { jobs: 0, internships: 0 };
+  }
+  let activeJobs = 0;
+  for (const j of db.jobPostings) {
+    if (j.approvalStatus === 'approved' && j.isOpen) {
+      activeJobs++;
+      if (!categoryCounts[j.categoryId]) categoryCounts[j.categoryId] = { jobs: 0, internships: 0 };
+      categoryCounts[j.categoryId].jobs++;
+    }
+  }
+  let activeInternships = 0;
+  for (const i of db.internshipPostings) {
+    if (i.approvalStatus === 'approved' && i.isOpen) {
+      activeInternships++;
+      if (!categoryCounts[i.categoryId]) categoryCounts[i.categoryId] = { jobs: 0, internships: 0 };
+      categoryCounts[i.categoryId].internships++;
+    }
+  }
   const verifiedCompanies = db.companies.filter((c) => c.isVerified).length;
   const studentsCount = db.users.filter((u) => u.role === 'student').length;
   const applicationsCount = db.jobApplications.length + db.internshipApplications.length;
@@ -1414,6 +1483,7 @@ app.get('/api/public/stats', (_req, res) => {
     categoriesCount: db.categories.length,
     studentsCount,
     applicationsCount,
+    categoryCounts,
   });
 });
 
@@ -1659,6 +1729,133 @@ app.post('/api/auth/logout', (req, res) => {
   res.json({ ok: true });
 });
 
+// Rate limit forgot-password requests per email to curb abuse
+const forgotPasswordAttempts = new Map<string, number>();
+
+app.post('/api/auth/forgot-password', (req, res) => {
+  const email = String(req.body?.email ?? '').trim().toLowerCase();
+  if (!email || !email.includes('@')) {
+    res.status(400).json({ error: 'Please enter a valid registered email address.' });
+    return;
+  }
+
+  const now = Date.now();
+  const lastAttempt = forgotPasswordAttempts.get(email) ?? 0;
+  if (now - lastAttempt < 15_000) {
+    res.json({
+      message:
+        'If an active account matches that email, a password reset request has been logged for administrator review.',
+    });
+    return;
+  }
+  forgotPasswordAttempts.set(email, now);
+
+  const user = db.users.find((u) => u.email === email && u.isActive);
+  if (user) {
+    if (!Array.isArray(db.passwordResetTokens)) {
+      db.passwordResetTokens = [];
+    }
+    // Invalidate any prior unused tokens for this user
+    for (const t of db.passwordResetTokens) {
+      if (t.userId === user.id && !t.used) {
+        t.used = true;
+      }
+    }
+
+    // Generate cryptographically random code stored strictly as a SHA-256 hash on the server
+    const rawCode = crypto.randomBytes(6).toString('hex').toUpperCase();
+    const tokenHash = crypto.createHash('sha256').update(rawCode).digest('hex');
+
+    db.passwordResetTokens.push({
+      id: safeId('rst'),
+      userId: user.id,
+      email: user.email,
+      tokenHash,
+      expiresAt: now + 30 * 60 * 1000,
+      used: false,
+      createdAt: new Date(now).toISOString(),
+    });
+
+    db.contactMessages.unshift({
+      id: safeId('msg'),
+      name: user.fullName,
+      email: user.email,
+      subject: 'Password Reset Request',
+      message: `Password recovery requested for ${user.role} account (${user.email}).`,
+      createdAt: new Date(now).toISOString(),
+    });
+
+    addNotification(
+      'admin_root',
+      'Password reset requested',
+      `${user.fullName} (${user.email}) requested account password recovery.`,
+      'admin-dashboard'
+    );
+
+    saveDB();
+  }
+
+  // Always respond identically so callers cannot enumerate registered emails
+  res.json({
+    message:
+      'If an active account matches that email, a password reset request has been logged for administrator review.',
+  });
+});
+
+app.post('/api/auth/reset-password', (req, res) => {
+  const email = String(req.body?.email ?? '').trim().toLowerCase();
+  const resetCode = String(req.body?.resetCode ?? '').trim().toUpperCase();
+  const newPassword = String(req.body?.newPassword ?? '');
+
+  if (!email || !resetCode || newPassword.length < 6) {
+    res.status(400).json({
+      error: 'Please enter your email, reset code, and a new password (minimum 6 characters).',
+    });
+    return;
+  }
+
+  if (!Array.isArray(db.passwordResetTokens)) {
+    db.passwordResetTokens = [];
+  }
+
+  const candidateHash = Buffer.from(
+    crypto.createHash('sha256').update(resetCode).digest('hex'),
+    'hex'
+  );
+  const now = Date.now();
+
+  const match = db.passwordResetTokens.find((t) => {
+    if (t.used || t.email !== email || t.expiresAt < now) return false;
+    const storedBuf = Buffer.from(t.tokenHash, 'hex');
+    if (storedBuf.length !== candidateHash.length) return false;
+    return crypto.timingSafeEqual(storedBuf, candidateHash);
+  });
+
+  if (!match) {
+    res.status(400).json({ error: 'Invalid or expired reset code.' });
+    return;
+  }
+
+  const user = db.users.find((u) => u.id === match.userId && u.isActive);
+  if (!user) {
+    res.status(404).json({ error: 'Active account not found.' });
+    return;
+  }
+
+  user.passwordHash = hashPassword(newPassword);
+  match.used = true;
+
+  // Revoke any active sessions belonging to this user after password change
+  for (const [tok, info] of sessions.entries()) {
+    if (info.userId === user.id) {
+      sessions.delete(tok);
+    }
+  }
+
+  saveDB();
+  res.json({ message: 'Your password has been updated. You can now sign in with your new password.' });
+});
+
 app.get('/api/auth/me', requireAuth, (req, res) => {
   const sess = (req as express.Request & { session: SessionInfo }).session;
   if (sess.role === 'admin') {
@@ -1717,18 +1914,31 @@ app.get('/api/jobs', (req, res) => {
   const workMode = String(req.query.workMode ?? '').trim();
   const skill = String(req.query.skill ?? '').trim().toLowerCase();
   const minSalary = Number(req.query.minSalary ?? 0);
+  const rawIds = String(req.query.ids ?? '').trim();
+  const idFilter = rawIds ? new Set(rawIds.split(',').map((s) => s.trim()).filter(Boolean)) : null;
+  const page = Math.max(1, Number(req.query.page ?? 1) || 1);
+  const requestedLimit = Number(req.query.limit ?? 24);
+  const limit = Math.min(200, Math.max(1, Number.isFinite(requestedLimit) && requestedLimit > 0 ? requestedLimit : 24));
   const studentSkills = getStudentSkillsForReq(req);
 
-  const list = db.jobPostings
+  const companyMap = new Map(db.companies.map((c) => [c.id, c]));
+  const categoryMap = new Map(db.categories.map((c) => [c.id, c]));
+  const appCounts = new Map<string, number>();
+  for (const a of db.jobApplications) {
+    appCounts.set(a.postingId, (appCounts.get(a.postingId) ?? 0) + 1);
+  }
+
+  const filtered = db.jobPostings
     .filter((j) => j.approvalStatus === 'approved' && j.isOpen)
     .filter((j) => {
+      if (idFilter && !idFilter.has(j.id)) return false;
       if (categoryId && j.categoryId !== categoryId) return false;
       if (workMode && j.workMode !== workMode) return false;
       if (location && !j.location.toLowerCase().includes(location)) return false;
       if (minSalary > 0 && j.salaryMax < minSalary) return false;
       if (skill && !j.skillsRequired.some((s) => s.toLowerCase().includes(skill))) return false;
       if (q) {
-        const companyName = db.companies.find((c) => c.id === j.companyId)?.name ?? '';
+        const companyName = companyMap.get(j.companyId)?.name ?? '';
         const haystack = [j.title, j.description, j.qualification, companyName, j.location, ...j.skillsRequired]
           .join(' ')
           .toLowerCase();
@@ -1736,10 +1946,30 @@ app.get('/api/jobs', (req, res) => {
       }
       return true;
     })
-    .map((j) => enrichJob(j, studentSkills))
+    .map((j) => {
+      const company = companyMap.get(j.companyId);
+      const category = categoryMap.get(j.categoryId);
+      const match = studentSkills ? computeSkillMatch(studentSkills, j.skillsRequired) : undefined;
+      return {
+        ...j,
+        companyName: company?.name ?? 'Partner Company',
+        companyVerified: company?.isVerified ?? false,
+        companyLocation: company?.location ?? j.location,
+        companyIndustry: company?.industry ?? 'Technology',
+        categoryName: category?.name ?? 'General',
+        applicantCount: appCounts.get(j.id) ?? 0,
+        ...(match ?? {}),
+      };
+    })
     .sort((a, b) => (b.matchScore ?? 0) - (a.matchScore ?? 0) || b.createdAt.localeCompare(a.createdAt));
 
-  res.json({ jobs: list });
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const safePage = Math.min(page, totalPages);
+  const start = (safePage - 1) * limit;
+  const list = filtered.slice(start, start + limit);
+
+  res.json({ jobs: list, total, page: safePage, limit, totalPages });
 });
 
 app.get('/api/jobs/:id', (req, res) => {
@@ -1766,11 +1996,24 @@ app.get('/api/internships', (req, res) => {
   const skill = String(req.query.skill ?? '').trim().toLowerCase();
   const minStipend = Number(req.query.minStipend ?? 0);
   const maxDuration = Number(req.query.maxDuration ?? 0);
+  const rawIds = String(req.query.ids ?? '').trim();
+  const idFilter = rawIds ? new Set(rawIds.split(',').map((s) => s.trim()).filter(Boolean)) : null;
+  const page = Math.max(1, Number(req.query.page ?? 1) || 1);
+  const requestedLimit = Number(req.query.limit ?? 24);
+  const limit = Math.min(200, Math.max(1, Number.isFinite(requestedLimit) && requestedLimit > 0 ? requestedLimit : 24));
   const studentSkills = getStudentSkillsForReq(req);
 
-  const list = db.internshipPostings
+  const companyMap = new Map(db.companies.map((c) => [c.id, c]));
+  const categoryMap = new Map(db.categories.map((c) => [c.id, c]));
+  const appCounts = new Map<string, number>();
+  for (const a of db.internshipApplications) {
+    appCounts.set(a.postingId, (appCounts.get(a.postingId) ?? 0) + 1);
+  }
+
+  const filtered = db.internshipPostings
     .filter((i) => i.approvalStatus === 'approved' && i.isOpen)
     .filter((i) => {
+      if (idFilter && !idFilter.has(i.id)) return false;
       if (categoryId && i.categoryId !== categoryId) return false;
       if (workMode && i.workMode !== workMode) return false;
       if (location && !i.location.toLowerCase().includes(location)) return false;
@@ -1778,7 +2021,7 @@ app.get('/api/internships', (req, res) => {
       if (maxDuration > 0 && i.durationMonths > maxDuration) return false;
       if (skill && !i.skillsRequired.some((s) => s.toLowerCase().includes(skill))) return false;
       if (q) {
-        const companyName = db.companies.find((c) => c.id === i.companyId)?.name ?? '';
+        const companyName = companyMap.get(i.companyId)?.name ?? '';
         const haystack = [i.title, i.description, i.qualification, companyName, i.location, ...i.skillsRequired]
           .join(' ')
           .toLowerCase();
@@ -1786,10 +2029,30 @@ app.get('/api/internships', (req, res) => {
       }
       return true;
     })
-    .map((i) => enrichInternship(i, studentSkills))
+    .map((i) => {
+      const company = companyMap.get(i.companyId);
+      const category = categoryMap.get(i.categoryId);
+      const match = studentSkills ? computeSkillMatch(studentSkills, i.skillsRequired) : undefined;
+      return {
+        ...i,
+        companyName: company?.name ?? 'Partner Company',
+        companyVerified: company?.isVerified ?? false,
+        companyLocation: company?.location ?? i.location,
+        companyIndustry: company?.industry ?? 'Technology',
+        categoryName: category?.name ?? 'General',
+        applicantCount: appCounts.get(i.id) ?? 0,
+        ...(match ?? {}),
+      };
+    })
     .sort((a, b) => (b.matchScore ?? 0) - (a.matchScore ?? 0) || b.createdAt.localeCompare(a.createdAt));
 
-  res.json({ internships: list });
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const safePage = Math.min(page, totalPages);
+  const start = (safePage - 1) * limit;
+  const list = filtered.slice(start, start + limit);
+
+  res.json({ internships: list, total, page: safePage, limit, totalPages });
 });
 
 app.get('/api/internships/:id', (req, res) => {
@@ -1830,8 +2093,13 @@ app.get('/api/student/profile', requireAuth, requireRole('student'), (req, res) 
     db.studentProfiles.push(profile);
     saveDB();
   }
-  const resumes = db.resumes.filter((r) => r.studentUserId === sess.userId);
-  res.json({ user: user ? sanitizeUser(user) : null, profile, resumes });
+  const resumes = db.resumes
+    .filter((r) => r.studentUserId === sess.userId)
+    .map((r) => ({ ...r, folderId: r.folderId ?? null }));
+  const folders = db.resumeFolders
+    .filter((f) => f.studentUserId === sess.userId)
+    .sort((a, b) => a.name.localeCompare(b.name));
+  res.json({ user: user ? sanitizeUser(user) : null, profile, resumes, folders });
 });
 
 app.put('/api/student/profile', requireAuth, requireRole('student'), (req, res) => {
@@ -1910,6 +2178,17 @@ app.post('/api/student/resume', requireAuth, requireRole('student'), (req, res) 
     return;
   }
 
+  const rawFolderId = req.body?.folderId;
+  let folderId: string | null = null;
+  if (typeof rawFolderId === 'string' && rawFolderId.trim()) {
+    const folder = db.resumeFolders.find((f) => f.id === rawFolderId.trim() && f.studentUserId === sess.userId);
+    if (!folder) {
+      res.status(400).json({ error: 'Selected resume folder was not found.' });
+      return;
+    }
+    folderId = folder.id;
+  }
+
   const resumeId = safeId('res');
   const storedFileName = `${resumeId}.pdf`;
   const targetPath = path.resolve(RESUMES_DIR, storedFileName);
@@ -1925,6 +2204,7 @@ app.post('/api/student/resume', requireAuth, requireRole('student'), (req, res) 
     originalName,
     storedFileName,
     sizeBytes: buffer.length,
+    folderId,
     uploadedAt: new Date().toISOString(),
   };
   db.resumes.unshift(record);
@@ -1935,6 +2215,130 @@ app.post('/api/student/resume', requireAuth, requireRole('student'), (req, res) 
   }
   saveDB();
   res.status(201).json({ resume: record });
+});
+
+app.post('/api/student/resume-folders', requireAuth, requireRole('student'), (req, res) => {
+  const sess = (req as express.Request & { session: SessionInfo }).session;
+  const name = String(req.body?.name ?? '').trim();
+  if (!name || name.length > 60) {
+    res.status(400).json({ error: 'Folder name must be between 1 and 60 characters.' });
+    return;
+  }
+  const duplicate = db.resumeFolders.some(
+    (f) => f.studentUserId === sess.userId && f.name.toLowerCase() === name.toLowerCase()
+  );
+  if (duplicate) {
+    res.status(409).json({ error: 'A folder with this name already exists.' });
+    return;
+  }
+  const folder: ResumeFolder = {
+    id: safeId('fld'),
+    studentUserId: sess.userId,
+    name,
+    createdAt: new Date().toISOString(),
+  };
+  db.resumeFolders.push(folder);
+  saveDB();
+  res.status(201).json({ folder });
+});
+
+app.put('/api/student/resume-folders/:id', requireAuth, requireRole('student'), (req, res) => {
+  const sess = (req as express.Request & { session: SessionInfo }).session;
+  const folder = db.resumeFolders.find((f) => f.id === req.params.id && f.studentUserId === sess.userId);
+  if (!folder) {
+    res.status(404).json({ error: 'Folder not found.' });
+    return;
+  }
+  const name = String(req.body?.name ?? '').trim();
+  if (!name || name.length > 60) {
+    res.status(400).json({ error: 'Folder name must be between 1 and 60 characters.' });
+    return;
+  }
+  const duplicate = db.resumeFolders.some(
+    (f) => f.studentUserId === sess.userId && f.id !== folder.id && f.name.toLowerCase() === name.toLowerCase()
+  );
+  if (duplicate) {
+    res.status(409).json({ error: 'A folder with this name already exists.' });
+    return;
+  }
+  folder.name = name;
+  saveDB();
+  res.json({ folder });
+});
+
+app.delete('/api/student/resume-folders/:id', requireAuth, requireRole('student'), (req, res) => {
+  const sess = (req as express.Request & { session: SessionInfo }).session;
+  const idx = db.resumeFolders.findIndex((f) => f.id === req.params.id && f.studentUserId === sess.userId);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Folder not found.' });
+    return;
+  }
+  const [removed] = db.resumeFolders.splice(idx, 1);
+  for (const r of db.resumes) {
+    if (r.studentUserId === sess.userId && r.folderId === removed.id) {
+      r.folderId = null;
+    }
+  }
+  saveDB();
+  res.json({ ok: true });
+});
+
+app.patch('/api/student/resumes/:id/folder', requireAuth, requireRole('student'), (req, res) => {
+  const sess = (req as express.Request & { session: SessionInfo }).session;
+  const resume = db.resumes.find((r) => r.id === req.params.id && r.studentUserId === sess.userId);
+  if (!resume) {
+    res.status(404).json({ error: 'Resume not found.' });
+    return;
+  }
+  const rawFolderId = req.body?.folderId;
+  let folderId: string | null = null;
+  if (rawFolderId !== null && rawFolderId !== undefined && rawFolderId !== '') {
+    if (typeof rawFolderId !== 'string') {
+      res.status(400).json({ error: 'Invalid folder selection.' });
+      return;
+    }
+    const folder = db.resumeFolders.find((f) => f.id === rawFolderId && f.studentUserId === sess.userId);
+    if (!folder) {
+      res.status(400).json({ error: 'Selected folder was not found.' });
+      return;
+    }
+    folderId = folder.id;
+  }
+  resume.folderId = folderId;
+  saveDB();
+  res.json({ resume });
+});
+
+app.delete('/api/student/resumes/:id', requireAuth, requireRole('student'), (req, res) => {
+  const sess = (req as express.Request & { session: SessionInfo }).session;
+  const idx = db.resumes.findIndex((r) => r.id === req.params.id && r.studentUserId === sess.userId);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Resume not found.' });
+    return;
+  }
+  const [removed] = db.resumes.splice(idx, 1);
+  const filePath = path.resolve(RESUMES_DIR, removed.storedFileName);
+  if (filePath.startsWith(RESUMES_DIR + path.sep) && fs.existsSync(filePath)) {
+    fs.unlinkSync(filePath);
+  }
+  const profile = db.studentProfiles.find((p) => p.userId === sess.userId);
+  if (profile && profile.activeResumeId === removed.id) {
+    const nextResume = db.resumes.find((r) => r.studentUserId === sess.userId);
+    profile.activeResumeId = nextResume ? nextResume.id : null;
+    profile.updatedAt = new Date().toISOString();
+  }
+  for (const appRecord of db.jobApplications) {
+    if (appRecord.resumeId === removed.id) {
+      appRecord.resumeId = null;
+    }
+  }
+  for (const appRecord of db.internshipApplications) {
+    if (appRecord.resumeId === removed.id) {
+      appRecord.resumeId = null;
+    }
+  }
+  saveDB();
+  res.json({ ok: true });
 });
 
 app.get('/api/resumes/:id', requireAuth, (req, res) => {
